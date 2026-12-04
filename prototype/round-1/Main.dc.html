@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Co-parent expenses – phone prototype</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/untitledui/components/bundle.css">
+<script src="ds/untitledui/components/bundle.js"></script>
+<script src="ds/untitledui/components/mobile/mobile.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-secondary_hover)}
+/* Pressed state on every tappable row (no hover on mobile). */
+.press{-webkit-tap-highlight-color:transparent;transition:background-color 150ms ease-out}
+.press:active{background-color:var(--color-bg-primary_hover) !important;transition:none}
+.press:focus-visible,.navb:focus-visible,.fld:focus-within,.kp:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.navb{-webkit-tap-highlight-color:transparent}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.scroll>*{flex-shrink:0}
+.fullw{display:flex;flex-direction:column}.fullw>*{width:100%}.fullw button,.fullw a{width:100% !important}
+.fld{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:8px;background:var(--color-bg-primary);box-shadow:inset 0 0 0 1px var(--color-border-primary),0 1px 2px rgba(10,13,18,.05)}
+.fld.err{box-shadow:inset 0 0 0 1px var(--color-border-error),0 1px 2px rgba(10,13,18,.05)}
+.fld input,.fld textarea{border:0;outline:0;background:transparent;font:inherit;color:var(--color-text-primary);width:100%;min-width:0;padding:0;appearance:none;-webkit-appearance:none}
+.fld textarea{resize:none;padding:10px 0}
+.fld input::placeholder,.fld textarea::placeholder{color:var(--color-text-placeholder)}
+.rows>*+*{border-top:1px solid var(--color-border-secondary)}
+.bleed{margin:0 -16px}
+.um-sheet .bleed{margin:0 -20px}
+@keyframes spot{from{box-shadow:inset 0 0 0 2px var(--color-border-brand)}to{box-shadow:inset 0 0 0 2px var(--color-border-brand),0 0 0 6px rgba(127,86,217,.16)}}
+.spot{animation:spot 650ms ease-in-out 5 alternate}
+@keyframes np-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.np{animation:np-up 220ms cubic-bezier(.2,.8,.2,1)}
+.kp{-webkit-tap-highlight-color:transparent}
+.kp:active{background:#B9BDC6 !important}
+@keyframes dots{0%,100%{opacity:.25}50%{opacity:1}}
+.reading{animation:dots 1s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.spot,.np,.reading{animation:none}.press{transition:none}}
+/* Prototype-only Simulate panel: dev-tools look, never product UI. */
+.proto{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;background:#1E1E1E !important;color:#CCCCCC !important;border-radius:4px !important;box-shadow:0 0 0 1px #3C3C3C,0 8px 24px rgba(0,0,0,.4) !important;max-height:calc(100vh - 80px) !important;overflow-y:auto !important}
+.proto *{font-family:inherit !important;letter-spacing:0 !important;font-size:11px !important;line-height:16px !important;border-color:#3C3C3C !important}
+.proto *:not([role=radio]):not([role=switch]){color:#CCCCCC !important;background-color:transparent !important;box-shadow:none !important;border-radius:2px !important}
+.proto div[style*="font-weight: 600"],.proto span[style*="font-weight: 600"]{color:#FFFFFF !important;text-transform:lowercase !important}
+.proto .proto-h:not([role=radio]):not([role=switch]){color:#4AF626 !important}
+.proto .uu-row:hover,.proto .uu-btn:hover{background-color:#2D2D2D !important}
+.proto .uu-btn{border:1px solid #555555 !important;height:auto !important;min-height:22px !important;padding:3px 8px !important;white-space:normal !important;text-align:left !important}
+.proto .uu-btn.on{border-color:#4AF626 !important;color:#FFFFFF !important}
+.proto [data-tip]{position:relative !important}
+.proto [data-tip]:hover::after,.proto [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:-1px;right:-1px;bottom:calc(100% + 4px);z-index:5;padding:4px 8px;background:#3A3A3A;color:#FFFFFF;border:1px solid #666666;border-radius:2px;white-space:normal;text-align:left;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.proto .proto-tab{color:#8A8A8A !important;border-bottom:2px solid transparent !important;border-radius:0 !important}
+.proto .proto-tab.on{color:#FFFFFF !important;border-bottom-color:#FFFFFF !important}
+.proto-trigger{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;font-size:11px !important;letter-spacing:0 !important}
+.proto-trigger[aria-expanded]{display:inline-flex !important;align-items:center !important;gap:6px !important;height:24px !important;min-height:0 !important;padding:0 10px !important;border:0 !important;border-radius:6px !important;background:#1E1E1E !important;color:#4AF626 !important;opacity:1 !important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;font-size:11px !important;line-height:16px !important;font-weight:500 !important;letter-spacing:0 !important;white-space:nowrap !important;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.3) !important;cursor:pointer}
+.proto-trigger[aria-expanded] *{color:inherit !important}
+</style>
+</helmet>
+
+<div ref="{{rootRef}}" style="width: 390px; height: 844px; position: relative; overflow: clip; display: flex; flex-direction: column; background: var(--color-bg-primary); color: var(--color-text-primary); font-family: Inter, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+
+  <!-- iPhone 13 device chrome: 47pt status bar, home indicator in the 34pt bottom inset -->
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 47px; z-index: 90; display: flex; align-items: center; justify-content: space-between; padding: 4px 26px 0 42px; box-sizing: border-box; pointer-events: none; color: #000000">
+    <span style="font-size: 16px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums">9:41</span>
+    <span style="display: flex; align-items: center; gap: 6px">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"></rect><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"></rect></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 10.2 9.2a3.2 3.2 0 0 0-4.4 0z" fill="currentColor"></path><path d="M3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.5a8.4 8.4 0 0 0-11.6 0z" fill="currentColor"></path><path d="M.6 4a10.6 10.6 0 0 1 14.8 0L16 3.3 14.9 2.2a12.6 12.6 0 0 0-13.8 0L0 3.3z" fill="currentColor"></path></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity="0.4"></rect><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"></rect><rect x="24" y="4" width="1.5" height="4" rx="0.75" fill="currentColor" fill-opacity="0.4"></rect></svg>
+    </span>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 100px; z-index: 90; pointer-events: none; background: #000000"></div>
+
+  <!-- ================= ONBOARDING: WELCOME ================= -->
+  <sc-if value="{{v.s.obWelcome}}" hint-placeholder-val="{{true}}">
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 47px; padding: 64px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.CoinsHand}}" color="brand" theme="light" size="xl"></x-import>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h1 class="text-display-sm font-semibold" style="margin: 0; color: var(--color-text-primary)">Kid expenses, settled</h1>
+        <p class="text-md" style="margin: 0; color: var(--color-text-tertiary)">Log what you spend on the kids, split it the way your agreement says, and see who owes what. Keep texting each other as usual; this app only handles money.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; gap: 12px; align-items: flex-start"><span style="display: flex; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.UploadCloud02" class="size-6" aria-hidden="true"></x-import></span><span class="text-md" style="color: var(--color-text-secondary)">Upload your custody agreement. We read it and set up the splits for you.</span></div>
+        <div style="display: flex; gap: 12px; align-items: flex-start"><span style="display: flex; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.Users01" class="size-6" aria-hidden="true"></x-import></span><span class="text-md" style="color: var(--color-text-secondary)">Your co-parent checks it and confirms. Nothing goes live until you both agree.</span></div>
+      </div>
+    </main>
+    <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px; gap: 12px">
+      <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{h.obStart}}">Upload your agreement</x-import>
+      <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.notInProto}}">Set it up manually</x-import>
+    </footer>
+  </sc-if>
+
+  <!-- ================= ONBOARDING: UPLOAD ================= -->
+  <sc-if value="{{v.s.obUpload}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px">
+      <button type="button" class="navb press" aria-label="Back" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.ChevronLeft" class="size-6" aria-hidden="true"></x-import></button>
+      <div class="text-md font-semibold" style="text-align: center">Step 1 of 3</div>
+      <span></span>
+    </header>
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 class="text-display-xs font-semibold" style="margin: 0">Upload your agreement</h1>
+        <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">The signed custody agreement or parenting plan. Up to about 60 pages.</p>
+      </div>
+      <sc-if value="{{v.ob.noFile}}" hint-placeholder-val="{{true}}">
+        <div class="rows bleed">
+          <button type="button" class="press" onClick="{{h.pickPdf}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+            <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.File06}}" color="gray" theme="modern" size="md"></x-import>
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-semibold">Choose a PDF or scan</span><span class="text-sm" style="color: var(--color-text-tertiary)">From Files, email or cloud storage</span></span>
+            <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+          </button>
+          <button type="button" class="press" onClick="{{h.pickPhotos}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+            <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Camera01}}" color="gray" theme="modern" size="md"></x-import>
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-semibold">Take photos of the pages</span><span class="text-sm" style="color: var(--color-text-tertiary)">One photo per page, in order</span></span>
+            <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+          </button>
+        </div>
+      </sc-if>
+      <sc-if value="{{v.ob.hasFile}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-border-secondary)">
+          <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.FileCheck02}}" color="success" theme="light" size="md"></x-import>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span class="text-md font-semibold" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{v.ob.fileName}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{v.ob.fileMeta}}</span></span>
+          <x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" icon-leading="{{ic.Trash01}}" aria-label="Remove file" on-press="{{h.clearFile}}"></x-import>
+        </div>
+      </sc-if>
+      <div style="display: flex; gap: 12px; align-items: flex-start">
+        <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Lock01" class="size-5" aria-hidden="true"></x-import></span>
+        <span class="text-sm" style="color: var(--color-text-tertiary)">Your agreement is encrypted and stored in your private files. The first upload is free.</span>
+      </div>
+    </main>
+    <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px">
+      <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" is-disabled="{{v.ob.noFile}}" on-press="{{h.obRead}}">Read my agreement</x-import>
+    </footer>
+  </sc-if>
+
+  <!-- ================= ONBOARDING: READING ================= -->
+  <sc-if value="{{v.s.obReading}}" hint-placeholder-val="{{false}}">
+    <main style="flex: 1 1 auto; margin-top: 47px; padding: 120px 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center">
+      <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.File06}}" color="brand" theme="light" size="xl"></x-import>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 class="text-display-xs font-semibold" style="margin: 0">Reading your agreement</h1>
+        <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">This takes about a minute. You'll check everything next.</p>
+      </div>
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; padding: 0 24px; box-sizing: border-box">
+        <sc-for list="{{v.ob.steps}}" as="st" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 28px">
+            <sc-if value="{{st.done}}" hint-placeholder-val="{{false}}"><span style="display: flex; color: var(--color-fg-success-primary)"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-6" aria-hidden="true"></x-import></span></sc-if>
+            <sc-if value="{{st.active}}" hint-placeholder-val="{{false}}"><span class="reading" style="display: flex; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-6" aria-hidden="true"></x-import></span></sc-if>
+            <sc-if value="{{st.todo}}" hint-placeholder-val="{{true}}"><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-6" aria-hidden="true"></x-import></span></sc-if>
+            <span class="text-md" style="color: {{st.color}}">{{st.label}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </main>
+  </sc-if>
+
+  <!-- ================= ONBOARDING: REVIEW (Chris) / CONFIRM (Dana) ================= -->
+  <sc-if value="{{v.s.obReview}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px">
+      <sc-if value="{{v.rv.canBack}}" hint-placeholder-val="{{true}}"><button type="button" class="navb press" aria-label="Back" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.ChevronLeft" class="size-6" aria-hidden="true"></x-import></button></sc-if>
+      <sc-if value="{{v.rv.isDana}}" hint-placeholder-val="{{false}}"><span></span></sc-if>
+      <div class="text-md font-semibold" style="text-align: center">{{v.rv.navTitle}}</div>
+      <span></span>
+    </header>
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 class="text-display-xs font-semibold" style="margin: 0">{{v.rv.title}}</h1>
+        <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">{{v.rv.sub}}</p>
+      </div>
+      <sc-if value="{{v.rv.flagLine}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: var(--color-bg-warning-primary); box-shadow: inset 0 0 0 1px var(--color-border-warning_subtle)">
+          <span style="display: flex; color: var(--color-fg-warning-primary)"><x-import component-from-global-scope="UntitledUI.Icons.AlertTriangle" class="size-5" aria-hidden="true"></x-import></span>
+          <span class="text-sm font-medium" style="color: var(--color-yellow-700)">{{v.rv.flagText}}</span>
+        </div>
+      </sc-if>
+      <sc-for list="{{v.rv.sections}}" as="sec" hint-placeholder-count="3">
+        <section style="display: flex; flex-direction: column">
+          <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">{{sec.label}}</h2>
+          <div class="rows bleed">
+            <sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="3">
+              <div id="{{r.domId}}" class="{{r.cls}}" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px 12px 16px; background: var(--color-bg-primary)">
+                <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span class="text-sm" style="color: var(--color-text-tertiary)">{{r.label}}</span>
+                  <sc-if value="{{r.ok}}" hint-placeholder-val="{{true}}"><span class="text-md font-medium" style="color: var(--color-text-primary)">{{r.value}}</span></sc-if>
+                  <sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}">
+                    <span class="text-sm" style="color: var(--color-text-secondary)">Agreement says “{{r.quote}}”</span>
+                    <span style="margin-top: 4px; display: flex"><x-import component-from-global-scope="UntitledUI.BadgeWithIcon" type="pill-color" color="warning" size="sm" icon-leading="{{ic.AlertTriangle}}">Needs your input</x-import></span>
+                  </sc-if>
+                  <sc-if value="{{r.byNote}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-tertiary)">{{r.by}}</span></sc-if>
+                </div>
+                <sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="lg" on-press="{{r.fill}}">Fill in</x-import></sc-if>
+                <sc-if value="{{r.ok}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" icon-leading="{{ic.File06}}" aria-label="{{r.srcAria}}" on-press="{{r.src}}">{{r.page}}</x-import></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+      <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">The app records what you both confirm. It doesn't interpret your agreement legally.</p>
+    </main>
+    <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px; gap: 12px; border-top: 1px solid var(--color-border-secondary)">
+      <sc-if value="{{v.rv.isChris}}" hint-placeholder-val="{{true}}">
+        <div style="opacity: {{v.rv.contOpacity}}"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{h.reviewContinue}}">Continue</x-import></div>
+      </sc-if>
+      <sc-if value="{{v.rv.isDana}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{h.danaConfirm}}">Confirm setup</x-import>
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.notInProto}}">Something's wrong</x-import>
+      </sc-if>
+    </footer>
+  </sc-if>
+
+  <!-- ================= ONBOARDING: INVITE ================= -->
+  <sc-if value="{{v.s.obInvite}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px">
+      <button type="button" class="navb press" aria-label="Back" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.ChevronLeft" class="size-6" aria-hidden="true"></x-import></button>
+      <div class="text-md font-semibold" style="text-align: center">Step 3 of 3</div>
+      <span></span>
+    </header>
+    <main class="scroll" onPointerDown="{{h.outside}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px {{v.padB}}; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 class="text-display-xs font-semibold" style="margin: 0">Invite Dana</h1>
+        <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">Dana checks the same summary and confirms it. The splits go live once you both agree.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="inv-email" class="text-sm font-medium" style="color: var(--color-text-secondary)">Dana's email</label>
+        <div class="{{v.inv.cls}}"><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Mail01" class="size-5" aria-hidden="true"></x-import></span><input id="inv-email" type="email" class="text-md" placeholder="name@email.com" autocomplete="off" value="{{t.email}}" onChange="{{h.ch.email}}" onFocus="{{h.fo.email}}"></div>
+        <sc-if value="{{v.inv.err}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">Enter Dana's email address.</span></sc-if>
+      </div>
+    </main>
+    <sc-if value="{{v.noKb}}" hint-placeholder-val="{{true}}">
+      <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px">
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{h.sendInvite}}">Send invite</x-import>
+      </footer>
+    </sc-if>
+  </sc-if>
+
+  <!-- ================= ONBOARDING: INVITE SENT ================= -->
+  <sc-if value="{{v.s.obSent}}" hint-placeholder-val="{{false}}">
+    <main style="flex: 1 1 auto; margin-top: 47px; padding: 120px 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+      <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Send01}}" color="success" theme="light" size="xl"></x-import>
+      <h1 class="text-display-xs font-semibold" style="margin: 0">Invite sent to Dana</h1>
+      <p class="text-md" style="margin: 0; color: var(--color-text-tertiary)">We sent it to {{v.inv.to}}. Your splits go live when Dana confirms. You can start logging expenses now.</p>
+    </main>
+    <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px">
+      <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{h.toHome}}">Go to home</x-import>
+    </footer>
+  </sc-if>
+
+  <!-- ================= DANA: NOT INVITED YET (prototype state) ================= -->
+  <sc-if value="{{v.s.notInvited}}" hint-placeholder-val="{{false}}">
+    <main style="flex: 1 1 auto; margin-top: 47px; padding: 160px 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+      <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Mail01}}" color="gray" theme="light" size="xl"></x-import>
+      <h1 class="text-display-xs font-semibold" style="margin: 0">No invite yet</h1>
+      <p class="text-md" style="margin: 0; color: var(--color-text-tertiary)">Dana sees the app once Chris sends an invite. Switch back to Chris to finish setup.</p>
+    </main>
+  </sc-if>
+
+  <!-- ================= HOME ================= -->
+  <sc-if value="{{v.s.home}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">
+      <div class="text-xl font-semibold">Hi, {{v.me}}</div>
+      <x-import component-from-global-scope="UntitledUI.Avatar" size="sm" initials="{{v.meInitial}}" alt="{{v.me}}"></x-import>
+    </header>
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <sc-if value="{{v.home.setupPending}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: var(--color-bg-secondary); box-shadow: inset 0 0 0 1px var(--color-border-secondary)">
+          <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-5" aria-hidden="true"></x-import></span>
+          <span class="text-sm" style="color: var(--color-text-secondary)">Waiting for Dana to confirm setup. Expenses you log now go to Dana once Dana joins.</span>
+        </div>
+      </sc-if>
+
+      <!-- Balance: the one focal card -->
+      <section aria-label="Balance" style="display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 16px; border-radius: 12px; background: var(--color-bg-primary); box-shadow: inset 0 0 0 1px var(--color-border-secondary)">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="text-md font-medium" style="color: var(--color-text-tertiary)">{{v.home.balLabel}}</span>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span class="text-display-lg font-semibold" style="font-variant-numeric: tabular-nums; color: var(--color-text-primary)">{{v.home.balAmt}}</span>
+            <sc-if value="{{v.home.settled}}" hint-placeholder-val="{{false}}"><span style="display: flex; color: var(--color-fg-success-primary)"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-8" aria-label="Settled"></x-import></span></sc-if>
+          </div>
+          <sc-for list="{{v.home.lines}}" as="ln" hint-placeholder-count="1">
+            <span class="text-sm" style="color: var(--color-text-tertiary)">{{ln.text}}</span>
+          </sc-for>
+        </div>
+        <div class="fullw" style="gap: 12px">
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.BankNote02}}" on-press="{{h.openPay}}">Record payment</x-import>
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Plus}}" on-press="{{h.openAdd}}">Add expense</x-import>
+        </div>
+        <span class="text-sm" style="color: {{v.home.capColor}}; text-align: center">{{v.home.capText}}</span>
+      </section>
+
+      <section style="display: flex; flex-direction: column">
+        <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">Needs your response</h2>
+        <sc-if value="{{v.home.needsNone}}" hint-placeholder-val="{{false}}">
+          <p class="text-md" style="margin: 8px 0 0; color: var(--color-text-tertiary)">You're all caught up.</p>
+        </sc-if>
+        <div class="rows bleed">
+          <sc-for list="{{v.home.needs}}" as="r" hint-placeholder-count="2">
+            <button type="button" class="press" onClick="{{r.go}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 4px 12px 16px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+              <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{r.icon}}" color="{{r.tone}}" theme="light" size="md"></x-import>
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span class="text-md font-semibold">{{r.title}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{r.meta}}</span></span>
+              <span aria-hidden="true" style="flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5"></x-import></span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column">
+        <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">Recent activity</h2>
+        <sc-if value="{{v.home.recentNone}}" hint-placeholder-val="{{false}}">
+          <p class="text-md" style="margin: 8px 0 0; color: var(--color-text-tertiary)">Nothing logged yet. Add your first expense when you pay for something for Maya or Leo.</p>
+        </sc-if>
+        <div class="rows bleed">
+          <sc-for list="{{v.home.recent}}" as="r" hint-placeholder-count="3">
+            <button type="button" class="press" onClick="{{r.go}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+              <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{r.icon}}" color="gray" theme="modern" size="md"></x-import>
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span class="text-md font-semibold" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.title}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{r.meta}}</span></span>
+              <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="text-md font-semibold" style="font-variant-numeric: tabular-nums">{{r.amt}}</span><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{r.badgeColor}}" size="sm">{{r.badge}}</x-import></span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{v.home.hasMore}}" hint-placeholder-val="{{false}}">
+          <div class="fullw" style="margin-top: 8px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.tabActivity}}">See all activity</x-import></div>
+        </sc-if>
+      </section>
+    </main>
+  </sc-if>
+
+  <!-- ================= ACTIVITY ================= -->
+  <sc-if value="{{v.s.activity}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: flex; align-items: center; padding: 0 16px">
+      <div class="text-xl font-semibold">Activity</div>
+    </header>
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <sc-if value="{{v.act.none}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 64px 16px 0; text-align: center">
+          <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Receipt}}" color="gray" theme="modern" size="lg"></x-import>
+          <span class="text-md font-semibold">No activity yet</span>
+          <span class="text-sm" style="color: var(--color-text-tertiary)">Expenses and payments you and {{v.other}} log show here.</span>
+        </div>
+      </sc-if>
+      <sc-for list="{{v.act.groups}}" as="g" hint-placeholder-count="2">
+        <section style="display: flex; flex-direction: column">
+          <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">{{g.label}}</h2>
+          <div class="rows bleed">
+            <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+              <button type="button" class="press" onClick="{{r.go}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+                <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{r.icon}}" color="gray" theme="modern" size="md"></x-import>
+                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span class="text-md font-semibold" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.title}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{r.meta}}</span></span>
+                <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="text-md font-semibold" style="font-variant-numeric: tabular-nums">{{r.amt}}</span><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{r.badgeColor}}" size="sm">{{r.badge}}</x-import></span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+    </main>
+  </sc-if>
+
+  <!-- ================= TAB BAR (Home, Activity work; Calendar and Files are placeholders) ================= -->
+  <sc-if value="{{v.tabs}}" hint-placeholder-val="{{false}}">
+    <nav aria-label="Main" style="flex: 0 0 auto; position: relative; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; height: 83px; box-sizing: border-box; padding: 0 4px 34px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 -1px 0 rgba(10, 13, 18, 0.08)">
+      <button type="button" class="navb text-xs font-semibold" aria-current="{{v.tab.home.cur}}" onClick="{{v.tab.home.go}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 49px; padding: 0; border: 0; border-radius: 8px; background: none; font-family: inherit; color: {{v.tab.home.color}}; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.Home02" class="size-6" aria-hidden="true"></x-import>Home</button>
+      <button type="button" class="navb text-xs font-semibold" aria-current="{{v.tab.act.cur}}" onClick="{{v.tab.act.go}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 49px; padding: 0; border: 0; border-radius: 8px; background: none; font-family: inherit; color: {{v.tab.act.color}}; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.Receipt" class="size-6" aria-hidden="true"></x-import>Activity</button>
+      <button type="button" class="navb text-xs font-semibold" onClick="{{v.tab.cal.go}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 49px; padding: 0; border: 0; border-radius: 8px; background: none; font-family: inherit; color: var(--color-text-quaternary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.Calendar" class="size-6" aria-hidden="true"></x-import>Calendar</button>
+      <button type="button" class="navb text-xs font-semibold" onClick="{{v.tab.files.go}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 49px; padding: 0; border: 0; border-radius: 8px; background: none; font-family: inherit; color: var(--color-text-quaternary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.Folder" class="size-6" aria-hidden="true"></x-import>Files</button>
+    </nav>
+  </sc-if>
+
+  <!-- ================= ADD / EDIT EXPENSE (full-screen task) ================= -->
+  <sc-if value="{{v.s.add}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px; border-bottom: 1px solid var(--color-border-secondary)">
+      <button type="button" class="navb press" aria-label="Close" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-6" aria-hidden="true"></x-import></button>
+      <div class="text-md font-semibold" style="text-align: center">{{v.add.navTitle}}</div>
+      <span></span>
+    </header>
+    <main class="scroll" onPointerDown="{{h.outside}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px {{v.padB}}; display: flex; flex-direction: column; gap: 20px">
+      <sc-if value="{{v.add.disputeNote}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: var(--color-bg-error-primary)">
+          <span style="display: flex; color: var(--color-fg-error-primary)"><x-import component-from-global-scope="UntitledUI.Icons.MessageTextSquare01" class="size-5" aria-hidden="true"></x-import></span>
+          <span class="text-sm" style="color: var(--color-text-error-primary)">Dana: “{{v.add.disputeText}}”</span>
+        </div>
+      </sc-if>
+      <div id="f-amt" style="display: flex; flex-direction: column; gap: 6px">
+        <label for="in-amt" class="text-sm font-medium" style="color: var(--color-text-secondary)">Amount</label>
+        <div class="{{v.add.amtCls}}"><span class="text-md" style="color: var(--color-text-tertiary)">$</span><input id="in-amt" inputmode="decimal" class="text-md" placeholder="0.00" autocomplete="off" value="{{t.amt}}" onChange="{{h.ch.amt}}" onFocus="{{h.fo.amt}}"></div>
+        <sc-if value="{{v.add.errAmt}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">Enter an amount.</span></sc-if>
+      </div>
+      <div id="f-title" style="display: flex; flex-direction: column; gap: 6px">
+        <label for="in-title" class="text-sm font-medium" style="color: var(--color-text-secondary)">What was it for?</label>
+        <div class="{{v.add.titleCls}}"><input id="in-title" class="text-md" placeholder="e.g. Soccer camp" autocomplete="off" value="{{t.title}}" onChange="{{h.ch.title}}" onFocus="{{h.fo.title}}"></div>
+        <sc-if value="{{v.add.errTitle}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">Say what it was for.</span></sc-if>
+      </div>
+      <div id="f-child" style="display: flex; flex-direction: column; gap: 6px">
+        <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Child</span>
+        <x-import component-from-global-scope="UntitledUI.ButtonGroup" class="w-full" size="lg" aria-label="Child" selected-keys="{{v.add.childKeys}}" on-selection-change="{{h.pickChild}}">
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="Maya">Maya</x-import>
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="Leo">Leo</x-import>
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="Both">Both</x-import>
+        </x-import>
+        <sc-if value="{{v.add.errChild}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">Choose who it was for.</span></sc-if>
+      </div>
+      <div id="f-cat" style="display: flex; flex-direction: column; gap: 6px">
+        <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Category</span>
+        <button type="button" class="press {{v.add.catCls}}" onClick="{{h.openCat}}" style="width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer">
+          <span class="text-md" style="flex: 1 1 auto; color: {{v.add.catColor}}">{{v.add.catLabel}}</span>
+          <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+        </button>
+        <sc-if value="{{v.add.errCat}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">Choose a category.</span></sc-if>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Date</span>
+        <x-import component-from-global-scope="UntitledUI.ButtonGroup" class="w-full" size="lg" aria-label="Date" selected-keys="{{v.add.dateKeys}}" on-selection-change="{{h.pickDate}}" disallow-empty-selection="{{v.yes}}">
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="today">Today</x-import>
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="yesterday">Yesterday</x-import>
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="earlier">Earlier</x-import>
+        </x-import>
+      </div>
+      <!-- Split -->
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Split</span>
+        <button type="button" class="press fld" onClick="{{h.openSplit}}" style="width: 100%; min-height: 64px; border: 0; font: inherit; text-align: left; cursor: pointer; padding: 10px 14px">
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-medium">{{v.add.splitLabel}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{v.add.splitMeta}}</span></span>
+          <span class="text-sm font-semibold" style="color: var(--color-text-brand-secondary)">Change</span>
+        </button>
+      </div>
+      <!-- Attachment -->
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Receipt or screenshot (optional)</span>
+        <sc-if value="{{v.add.noAtt}}" hint-placeholder-val="{{true}}">
+          <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Camera01}}" on-press="{{h.addAtt}}">Add receipt or screenshot</x-import></div>
+        </sc-if>
+        <sc-if value="{{v.add.hasAtt}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-border-secondary)">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 8px; background: var(--color-bg-secondary); display: flex; align-items: center; justify-content: center; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Image01" class="size-5"></x-import></span>
+              <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-medium">{{v.add.attName}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{v.add.attVisText}}</span></span>
+              <x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" icon-leading="{{ic.Trash01}}" aria-label="Remove attachment" on-press="{{h.rmAtt}}"></x-import>
+            </div>
+            <x-import component-from-global-scope="UntitledUI.ButtonGroup" class="w-full" size="lg" aria-label="Who can see it" selected-keys="{{v.add.visKeys}}" on-selection-change="{{h.pickVis}}" disallow-empty-selection="{{v.yes}}">
+              <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="shared" icon-leading="{{ic.Users01}}">Shared</x-import>
+              <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="private" icon-leading="{{ic.Lock01}}">Only me</x-import>
+            </x-import>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="in-note" class="text-sm font-medium" style="color: var(--color-text-secondary)">Note for Dana (optional)</label>
+        <div class="fld"><input id="in-note" class="text-md" placeholder="e.g. Receipt attached" autocomplete="off" value="{{t.note}}" onChange="{{h.ch.note}}" onFocus="{{h.fo.note}}"></div>
+      </div>
+    </main>
+    <sc-if value="{{v.noKb}}" hint-placeholder-val="{{true}}">
+      <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px; border-top: 1px solid var(--color-border-secondary)">
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{h.sendExpense}}">{{v.add.sendLabel}}</x-import>
+      </footer>
+    </sc-if>
+  </sc-if>
+
+  <!-- ================= EXPENSE DETAIL ================= -->
+  <sc-if value="{{v.s.expense}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px">
+      <button type="button" class="navb press" aria-label="Back" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.ChevronLeft" class="size-6" aria-hidden="true"></x-import></button>
+      <div class="text-md font-semibold" style="text-align: center">Expense</div>
+      <span></span>
+    </header>
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{v.ex.badgeColor}}" size="md">{{v.ex.badge}}</x-import>
+        <div style="display: flex; flex-direction: column">
+          <span class="text-display-sm font-semibold" style="font-variant-numeric: tabular-nums">{{v.ex.amt}}</span>
+          <span class="text-lg font-semibold">{{v.ex.title}}</span>
+          <span class="text-sm" style="color: var(--color-text-tertiary)">{{v.ex.sub}}</span>
+        </div>
+      </div>
+      <sc-if value="{{v.ex.hasDispute}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: var(--color-bg-error-primary)">
+          <span style="display: flex; color: var(--color-fg-error-primary)"><x-import component-from-global-scope="UntitledUI.Icons.MessageTextSquare01" class="size-5" aria-hidden="true"></x-import></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span class="text-sm font-semibold" style="color: var(--color-text-error-primary)">{{v.ex.disputeBy}}</span><span class="text-sm" style="color: var(--color-text-error-primary)">“{{v.ex.disputeText}}”</span></span>
+        </div>
+      </sc-if>
+      <div class="rows bleed">
+        <sc-for list="{{v.ex.facts}}" as="f" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 16px; box-sizing: border-box">
+            <span class="text-sm" style="color: var(--color-text-tertiary)">{{f.k}}</span>
+            <span class="text-md font-medium" style="text-align: right; font-variant-numeric: tabular-nums">{{f.v}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{v.ex.hasAtt}}" hint-placeholder-val="{{false}}">
+        <section style="display: flex; flex-direction: column">
+          <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">Attachment</h2>
+          <div class="bleed"><button type="button" class="press" onClick="{{h.notInProto}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+            <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 8px; background: var(--color-bg-secondary); display: flex; align-items: center; justify-content: center; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Image01" class="size-5"></x-import></span>
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-medium">{{v.ex.attName}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{v.ex.attVis}}</span></span>
+            <span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5"></x-import></span>
+          </button></div>
+        </section>
+      </sc-if>
+      <section style="display: flex; flex-direction: column; gap: 4px">
+        <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">History</h2>
+        <sc-for list="{{v.ex.hist}}" as="hh" hint-placeholder-count="2">
+          <div style="display: flex; gap: 12px; align-items: baseline; min-height: 28px">
+            <span class="text-sm" style="flex: 0 0 56px; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums">{{hh.d}}</span>
+            <span class="text-sm" style="color: var(--color-text-secondary)">{{hh.t}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </main>
+    <sc-if value="{{v.ex.hasFooter}}" hint-placeholder-val="{{false}}">
+      <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px; gap: 12px; border-top: 1px solid var(--color-border-secondary)">
+        <sc-if value="{{v.ex.canApprove}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Check}}" on-press="{{h.approve}}">Approve</x-import>
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{h.openDispute}}">Dispute</x-import>
+        </sc-if>
+        <sc-if value="{{v.ex.canFix}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Edit01}}" on-press="{{h.editResend}}">Edit and resend</x-import>
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.withdraw}}">Withdraw expense</x-import>
+        </sc-if>
+        <sc-if value="{{v.ex.canWithdraw}}" hint-placeholder-val="{{false}}">
+          <span class="text-sm" style="text-align: center; color: var(--color-text-tertiary)">{{v.ex.waitText}}</span>
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.withdraw}}">Withdraw expense</x-import>
+        </sc-if>
+        <sc-if value="{{v.ex.canPay}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.BankNote02}}" on-press="{{h.openPay}}">Record payment</x-import>
+        </sc-if>
+      </footer>
+    </sc-if>
+  </sc-if>
+
+  <!-- ================= RECORD PAYMENT (full-screen task) ================= -->
+  <sc-if value="{{v.s.pay}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px; border-bottom: 1px solid var(--color-border-secondary)">
+      <button type="button" class="navb press" aria-label="Close" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-6" aria-hidden="true"></x-import></button>
+      <div class="text-md font-semibold" style="text-align: center">Record payment</div>
+      <span></span>
+    </header>
+    <main class="scroll" onPointerDown="{{h.outside}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px {{v.padB}}; display: flex; flex-direction: column; gap: 20px">
+      <div id="f-payamt" style="display: flex; flex-direction: column; gap: 6px">
+        <label for="in-payamt" class="text-sm font-medium" style="color: var(--color-text-secondary)">Amount you paid {{v.other}}</label>
+        <div class="{{v.pay.amtCls}}"><span class="text-md" style="color: var(--color-text-tertiary)">$</span><input id="in-payamt" inputmode="decimal" class="text-md" placeholder="0.00" autocomplete="off" value="{{t.payAmt}}" onChange="{{h.ch.payAmt}}" onFocus="{{h.fo.payAmt}}"></div>
+        <sc-if value="{{v.pay.errAmt}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">Enter the amount you paid.</span></sc-if>
+        <sc-if value="{{v.pay.showFull}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex"><x-import component-from-global-scope="UntitledUI.Button" color="link-color" size="lg" on-press="{{h.payFull}}" style="min-height: 44px; display: flex; align-items: center">{{v.pay.fullLabel}}</x-import></div>
+        </sc-if>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span class="text-sm font-medium" style="color: var(--color-text-secondary)">How you paid</span>
+        <x-import component-from-global-scope="UntitledUI.ButtonGroup" class="w-full" size="lg" aria-label="Payment method" selected-keys="{{v.pay.methodKeys}}" on-selection-change="{{h.pickMethod}}" disallow-empty-selection="{{v.yes}}">
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="Venmo">Venmo</x-import>
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="Zelle">Zelle</x-import>
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="Cash">Cash</x-import>
+          <x-import component-from-global-scope="UntitledUI.ButtonGroupItem" class="flex-1 justify-center" id="Check">Check</x-import>
+        </x-import>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="text-sm font-semibold" style="margin: 0; color: var(--color-text-tertiary)">Apply to</h2>
+          <sc-if value="{{v.pay.hasOpen}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Button" color="link-color" size="lg" on-press="{{h.togglePick}}" style="min-height: 44px; display: flex; align-items: center">{{v.pay.pickToggleLabel}}</x-import></sc-if>
+        </div>
+        <span class="text-sm" style="color: var(--color-text-tertiary)">{{v.pay.modeHelp}}</span>
+        <div class="rows bleed">
+          <sc-for list="{{v.pay.open}}" as="o" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; box-sizing: border-box">
+              <sc-if value="{{v.pay.pick}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Checkbox" size="md" aria-label="{{o.aria}}" is-selected="{{o.sel}}" on-change="{{o.toggle}}"></x-import></sc-if>
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span class="text-md font-semibold" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{o.title}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{o.meta}}</span></span>
+              <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end"><span class="text-md font-semibold" style="font-variant-numeric: tabular-nums; color: {{o.applyColor}}">{{o.apply}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{o.after}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{v.pay.noOpen}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-secondary)">You don't owe {{v.other}} anything right now. This payment becomes credit for the next expense.</span></sc-if>
+        <sc-if value="{{v.pay.hasLeft}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--color-bg-secondary)">
+            <span class="text-sm font-medium" style="color: var(--color-text-secondary)">{{v.pay.leftText}}</span>
+            <x-import component-from-global-scope="UntitledUI.Toggle" size="md" label="Apply it to the next expense" is-selected="{{v.pay.autoCredit}}" on-change="{{h.toggleCredit}}"></x-import>
+          </div>
+        </sc-if>
+      </section>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Payment screenshot (optional)</span>
+        <sc-if value="{{v.pay.noShot}}" hint-placeholder-val="{{true}}"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Camera01}}" on-press="{{h.addShot}}">Add screenshot</x-import></div></sc-if>
+        <sc-if value="{{v.pay.hasShot}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-border-secondary)">
+            <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 8px; background: var(--color-bg-secondary); display: flex; align-items: center; justify-content: center; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Image01" class="size-5"></x-import></span>
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-medium">{{v.pay.shotName}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">Shared with {{v.other}}</span></span>
+            <x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" icon-leading="{{ic.Trash01}}" aria-label="Remove screenshot" on-press="{{h.rmShot}}"></x-import>
+          </div>
+        </sc-if>
+      </div>
+    </main>
+    <sc-if value="{{v.noKb}}" hint-placeholder-val="{{true}}">
+      <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px; border-top: 1px solid var(--color-border-secondary)">
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{h.sendPayment}}">{{v.pay.sendLabel}}</x-import>
+      </footer>
+    </sc-if>
+  </sc-if>
+
+  <!-- ================= PAYMENT DETAIL (confirm as receiver) ================= -->
+  <sc-if value="{{v.s.payment}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px">
+      <button type="button" class="navb press" aria-label="Back" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.ChevronLeft" class="size-6" aria-hidden="true"></x-import></button>
+      <div class="text-md font-semibold" style="text-align: center">Payment</div>
+      <span></span>
+    </header>
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{v.pm.badgeColor}}" size="md">{{v.pm.badge}}</x-import>
+        <div style="display: flex; flex-direction: column">
+          <span class="text-display-sm font-semibold" style="font-variant-numeric: tabular-nums">{{v.pm.amt}}</span>
+          <span class="text-lg font-semibold">{{v.pm.title}}</span>
+          <span class="text-sm" style="color: var(--color-text-tertiary)">{{v.pm.sub}}</span>
+        </div>
+      </div>
+      <sc-if value="{{v.pm.hasNote}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: var(--color-bg-secondary)">
+          <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.MessageTextSquare01" class="size-5" aria-hidden="true"></x-import></span>
+          <span class="text-sm" style="color: var(--color-text-secondary)">{{v.pm.note}}</span>
+        </div>
+      </sc-if>
+      <section style="display: flex; flex-direction: column">
+        <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">Applied to</h2>
+        <div class="rows bleed">
+          <sc-for list="{{v.pm.alloc}}" as="a" hint-placeholder-count="1">
+            <button type="button" class="press" onClick="{{a.go}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+              <span class="text-md font-medium">{{a.title}}</span>
+              <span class="text-md font-semibold" style="font-variant-numeric: tabular-nums">{{a.amt}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 4px">
+        <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">History</h2>
+        <sc-for list="{{v.pm.hist}}" as="hh" hint-placeholder-count="2">
+          <div style="display: flex; gap: 12px; align-items: baseline; min-height: 28px">
+            <span class="text-sm" style="flex: 0 0 56px; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums">{{hh.d}}</span>
+            <span class="text-sm" style="color: var(--color-text-secondary)">{{hh.t}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </main>
+    <sc-if value="{{v.pm.hasFooter}}" hint-placeholder-val="{{false}}">
+      <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px; gap: 12px; border-top: 1px solid var(--color-border-secondary)">
+        <sc-if value="{{v.pm.canConfirm}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Check}}" on-press="{{h.received}}">Received</x-import>
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{h.openPartial}}">Partially received</x-import>
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.openNotYet}}">Not received yet</x-import>
+        </sc-if>
+        <sc-if value="{{v.pm.canRemind}}" hint-placeholder-val="{{false}}">
+          <span class="text-sm" style="text-align: center; color: var(--color-text-tertiary)">{{v.pm.remindText}}</span>
+          <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{h.remind}}">Remind {{v.other}}</x-import>
+        </sc-if>
+      </footer>
+    </sc-if>
+  </sc-if>
+
+  <!-- ================= UPGRADE (free limit reached) ================= -->
+  <sc-if value="{{v.s.upgrade}}" hint-placeholder-val="{{false}}">
+    <header style="flex: 0 0 auto; margin-top: 47px; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 4px">
+      <button type="button" class="navb press" aria-label="Close" onClick="{{h.back}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-6" aria-hidden="true"></x-import></button>
+      <span></span><span></span>
+    </header>
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+      <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Stars01}}" color="brand" theme="light" size="xl"></x-import>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 class="text-display-xs font-semibold" style="margin: 0">You've used this month's 5 free expenses</h1>
+        <p class="text-md" style="margin: 0; color: var(--color-text-tertiary)">Free expenses reset on Jan 1. Payments and confirmations are never capped. {{v.up.draftLine}}</p>
+      </div>
+      <section style="display: flex; flex-direction: column">
+        <h2 class="text-sm font-semibold" style="margin: 0 0 4px; color: var(--color-text-tertiary)">Premium for your household</h2>
+        <div class="rows bleed">
+          <sc-for list="{{v.up.perks}}" as="p" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; box-sizing: border-box">
+              <span style="display: flex; color: var(--color-fg-success-primary)"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-5" aria-hidden="true"></x-import></span>
+              <span class="text-md">{{p.t}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">One subscription covers both of you. If either parent upgrades, you both get Premium.</p>
+    </main>
+    <footer class="fullw" style="flex: 0 0 auto; padding: 12px 16px 34px; gap: 12px; border-top: 1px solid var(--color-border-secondary)">
+      <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{h.notInProto}}">Upgrade for $69 a year</x-import>
+      <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.back}}">Not now</x-import>
+    </footer>
+  </sc-if>
+
+  <!-- ================= SHEETS ================= -->
+  <sc-if value="{{v.sh.cat}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" size="full" title="Category" on-close="{{h.closeSheet}}" padding="0 20px">
+      <div class="rows bleed" role="radiogroup" aria-label="Category">
+        <sc-for list="{{v.sh.cats}}" as="c" hint-placeholder-count="6">
+          <button type="button" role="radio" aria-checked="{{c.sel}}" class="press" onClick="{{c.pick}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 20px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-medium">{{c.label}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{c.meta}}</span></span>
+            <sc-if value="{{c.sel}}" hint-placeholder-val="{{false}}"><span style="display: flex; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-5" aria-hidden="true"></x-import></span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </x-import>
+  </sc-if>
+
+  <sc-if value="{{v.sh.split}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" size="full" title="Split for this expense" on-close="{{h.closeSheet}}" padding="0 20px">
+      <div class="rows bleed" role="radiogroup" aria-label="Split">
+        <sc-for list="{{v.sh.splits}}" as="c" hint-placeholder-count="5">
+          <button type="button" role="radio" aria-checked="{{c.sel}}" class="press" onClick="{{c.pick}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 20px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span class="text-md font-medium">{{c.label}}</span><span class="text-sm" style="color: var(--color-text-tertiary)">{{c.meta}}</span></span>
+            <sc-if value="{{c.sel}}" hint-placeholder-val="{{false}}"><span style="display: flex; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-5" aria-hidden="true"></x-import></span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </x-import>
+  </sc-if>
+
+  <sc-if value="{{v.sh.source}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" size="half" title="{{v.sh.srcTitle}}" on-close="{{h.closeSheet}}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span class="text-sm font-semibold" style="color: var(--color-text-tertiary)">{{v.sh.srcRef}}</span>
+        <blockquote class="text-md" style="margin: 0; padding: 0 0 0 12px; box-shadow: inset 2px 0 0 var(--color-border-primary); color: var(--color-text-secondary)">{{v.sh.srcQuote}}</blockquote>
+        <span class="text-sm" style="color: var(--color-text-tertiary)">Sample text for the prototype.</span>
+      </div>
+      <div class="um-sheet-footer fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{h.closeSheet}}">Done</x-import></div>
+    </x-import>
+  </sc-if>
+
+  <sc-if value="{{v.sh.fill}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" size="full" title="{{v.sh.fillTitle}}" on-close="{{h.closeSheet}}" padding="16px 20px 0">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <span class="text-sm" style="color: var(--color-text-secondary)">The agreement says “{{v.sh.fillQuote}}” ({{v.sh.fillPage}}). Choose what you and Dana actually do. Dana confirms it too.</span>
+        <div class="rows bleed" role="radiogroup" aria-label="{{v.sh.fillTitle}}">
+          <sc-for list="{{v.sh.fillOpts}}" as="c" hint-placeholder-count="3">
+            <button type="button" role="radio" aria-checked="{{c.sel}}" class="press" onClick="{{c.pick}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 20px; border: 0; background: var(--color-bg-primary); font: inherit; text-align: left; cursor: pointer">
+              <span class="text-md font-medium" style="flex: 1 1 auto">{{c.label}}</span>
+              <sc-if value="{{c.sel}}" hint-placeholder-val="{{false}}"><span style="display: flex; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-5" aria-hidden="true"></x-import></span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="um-sheet-footer fullw" style="gap: 12px">
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" is-disabled="{{v.sh.fillNone}}" on-press="{{h.saveFill}}">Save</x-import>
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.closeSheet}}">Cancel</x-import>
+      </div>
+    </x-import>
+  </sc-if>
+
+  <sc-if value="{{v.sh.note}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" size="full" title="{{v.sh.noteTitle}}" on-close="{{h.closeSheet}}" padding="16px 20px 0">
+      <div onPointerDown="{{h.outside}}" style="display: flex; flex-direction: column; gap: 16px">
+        <span class="text-sm" style="color: var(--color-text-secondary)">{{v.sh.noteHelp}}</span>
+        <sc-if value="{{v.sh.isPartial}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="in-part" class="text-sm font-medium" style="color: var(--color-text-secondary)">Amount you received</label>
+            <div class="{{v.sh.partCls}}"><span class="text-md" style="color: var(--color-text-tertiary)">$</span><input id="in-part" inputmode="decimal" class="text-md" placeholder="0.00" autocomplete="off" value="{{t.part}}" onChange="{{h.ch.part}}" onFocus="{{h.fo.part}}"></div>
+            <sc-if value="{{v.sh.partErr}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">{{v.sh.partErrText}}</span></sc-if>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="in-sheetnote" class="text-sm font-medium" style="color: var(--color-text-secondary)">{{v.sh.noteLabel}}</label>
+          <div class="{{v.sh.noteCls}}" style="align-items: flex-start"><textarea id="in-sheetnote" rows="3" class="text-md" placeholder="{{v.sh.notePh}}" value="{{t.sheet}}" onChange="{{h.ch.sheet}}" onFocus="{{h.fo.sheet}}"></textarea></div>
+          <sc-if value="{{v.sh.noteErr}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="color: var(--color-text-error-primary)">Say what's wrong so Chris can fix it.</span></sc-if>
+        </div>
+      </div>
+      <div class="um-sheet-footer fullw" style="gap: 12px">
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{h.submitSheet}}">{{v.sh.noteSubmit}}</x-import>
+        <x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="tertiary" size="lg" on-press="{{h.closeSheet}}">Cancel</x-import>
+      </div>
+    </x-import>
+  </sc-if>
+
+  <!-- ================= TOAST ================= -->
+  <sc-if value="{{v.toast.show}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 16px; right: 16px; bottom: {{v.toast.bottom}}; z-index: 70">
+      <x-import component-from-global-scope="UntitledMobile.Toast" tone="dark" variant="{{v.toast.variant}}" text="{{v.toast.text}}" action="{{v.toast.action}}"></x-import>
+    </div>
+  </sc-if>
+
+  <!-- ================= KEYBOARDS (device chrome) ================= -->
+  <sc-if value="{{v.kb.text}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.Keyboard" open="{{v.yes}}" kind="{{v.kb.kind}}" return-label="{{v.kb.ret}}" return-primary="{{v.yes}}" suggestions="{{v.kb.sugg}}" on-key="{{h.key}}" on-delete="{{h.del}}" on-return="{{h.closeKb}}" on-suggestion="{{h.sugg}}"></x-import>
+  </sc-if>
+  <sc-if value="{{v.kb.num}}" hint-placeholder-val="{{false}}">
+    <div class="np" role="group" aria-label="Keyboard" style="position: absolute; left: 0; right: 0; bottom: 0; height: 336px; z-index: 76; box-sizing: border-box; padding: 0 6px 34px; background: #D1D4DA; display: flex; flex-direction: column">
+      <div style="height: 44px; display: flex; align-items: center; justify-content: flex-end; margin: 0 -6px; padding: 0 8px; background: #F6F6F8; box-shadow: 0 -1px 0 rgba(0,0,0,.1)">
+        <button type="button" class="kp text-md font-semibold" onMouseDown="{{h.hold}}" onClick="{{h.closeKb}}" style="min-width: 64px; height: 44px; border: 0; background: none; font-family: inherit; color: var(--color-text-brand-secondary); cursor: pointer">Done</button>
+      </div>
+      <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 7px; padding-top: 7px">
+        <sc-for list="{{v.kb.keys}}" as="k" hint-placeholder-count="12">
+          <button type="button" class="kp text-display-xs" aria-label="{{k.aria}}" onMouseDown="{{h.hold}}" onClick="{{k.press}}" style="border: 0; border-radius: 5px; background: {{k.bg}}; box-shadow: 0 1px 0 #898A8D; font-family: inherit; color: #000000; display: flex; align-items: center; justify-content: center; cursor: pointer">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= SIMULATE (prototype only) ================= -->
+  <button type="button" class="proto-trigger" aria-expanded="{{proto.open}}" onClick="{{proto.toggle}}" style="position: absolute; left: 16px; bottom: 6px; z-index: 95; padding: 2px 6px; border: 0; background: none; cursor: pointer">Simulate</button>
+  <sc-if value="{{proto.open}}" hint-placeholder-val="{{false}}">
+    <aside class="proto" aria-label="Prototype controls" style="position: absolute; left: 16px; bottom: 40px; z-index: 96; width: 270px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+      <div style="font-weight: 600">Prototype only</div>
+      <div role="tablist" aria-label="Prototype panel" style="display: flex; gap: 12px; border-bottom: 1px solid #3C3C3C; margin: 0 -10px 2px; padding: 0 10px">
+        <button type="button" role="tab" aria-selected="{{proto.tabC}}" onClick="{{proto.toControls}}" class="proto-tab {{proto.tabCCls}}" style="border: 0; background: none; font: inherit; padding: 4px 0; cursor: pointer">Controls</button>
+        <button type="button" role="tab" aria-selected="{{proto.tabK}}" onClick="{{proto.toCheckpoints}}" class="proto-tab {{proto.tabKCls}}" style="border: 0; background: none; font: inherit; padding: 4px 0; cursor: pointer">Checkpoints</button>
+      </div>
+      <sc-if value="{{proto.tabC}}" hint-placeholder-val="{{true}}">
+        <span class="proto-h">Viewing as</span>
+        <button type="button" class="uu-btn {{proto.asA}}" data-tip="See the app as Chris, the parent who set it up." onClick="{{proto.viewA}}" style="border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer">Chris (set it up)</button>
+        <button type="button" class="uu-btn {{proto.asB}}" data-tip="See the app as Dana, the co-parent. Same data, Dana's side." onClick="{{proto.viewB}}" style="border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer">Dana (co-parent)</button>
+        <span class="proto-h">Free plan</span>
+        <button type="button" class="uu-btn {{proto.limitOn}}" data-tip="Marks this month's 5 free expenses as used, so Add expense shows the upgrade screen. Tap again to undo." onClick="{{proto.toggleLimit}}" style="border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer">{{proto.limitLabel}}</button>
+        <span class="proto-h">Reset</span>
+        <button type="button" class="uu-btn" data-tip="Clears everything and starts again at the welcome screen, as Chris." onClick="{{proto.reset}}" style="border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer">Reset prototype</button>
+      </sc-if>
+      <sc-if value="{{proto.tabK}}" hint-placeholder-val="{{false}}">
+        <span class="proto-h">Jump to a moment</span>
+        <sc-for list="{{proto.cps}}" as="c" hint-placeholder-count="10">
+          <button type="button" class="uu-btn" data-tip="{{c.tip}}" onClick="{{c.go}}" style="border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer">{{c.label}}</button>
+        </sc-for>
+        <button type="button" class="uu-btn" data-tip="Clears everything and starts again at the welcome screen, as Chris." onClick="{{proto.reset}}" style="border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer; margin-top: 6px">Reset prototype</button>
+      </sc-if>
+    </aside>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// ---------- Prototype data and rules ----------
+// A = Chris (set up the app), B = Dana (co-parent). Today is Fri Dec 4, 2026.
+var NAMES = { A: 'Chris', B: 'Dana' };
+var TODAY = '2026-12-04';
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+var CATS = ['Medical', 'School', 'Activities', 'Childcare', 'Clothing', 'Other'];
+var FREE_CAP = 5;
+function other(p) { return p === 'A' ? 'B' : 'A'; }
+function r2(n) { return Math.round(n * 100) / 100; }
+function money(n) { var s = Math.abs(r2(n)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); return '$' + s; }
+function fmtDate(d) { var p = d.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]); }
+function share(e, p) { return p === 'A' ? e.splitA : 100 - e.splitA; }
+function owedOn(e) { return r2(e.amt * share(e, other(e.by)) / 100); }
+function splitText(a) { return a === 50 ? '50 / 50' : 'Chris ' + a + '% · Dana ' + (100 - a) + '%'; }
+function splitTextFor(a, me) { if (a === 50) return '50 / 50'; var mine = me === 'A' ? a : 100 - a; return 'You ' + mine + '% · ' + NAMES[other(me)] + ' ' + (100 - mine) + '%'; }
+
+function setupDefaults() {
+  return { file: null, readStep: 0, place: null, clothing: null, invited: false, email: '', confirmedB: false };
+}
+function splitsFrom(setup) {
+  var c = setup.clothing === 'own' ? 'own' : setup.clothing === '6040' ? 60 : 50;
+  return { Medical: 50, School: 50, Activities: 60, Childcare: 50, Clothing: c, Other: 50 };
+}
+function seedExpenses() {
+  return [
+    { id: 'x1', title: 'Piano lessons, November', amt: 160, date: '2026-11-03', child: 'Maya', cat: 'Activities', by: 'A', splitA: 60, status: 'approved', att: { name: 'piano-invoice.pdf', vis: 'shared' }, note: '', hist: [{ d: '2026-11-03', t: 'Logged by Chris' }, { d: '2026-11-04', t: 'Approved by Dana' }] },
+    { id: 'x2', title: 'Fall soccer season', amt: 240, date: '2026-11-12', child: 'Leo', cat: 'Activities', by: 'B', splitA: 60, status: 'approved', att: { name: 'soccer-receipt.jpg', vis: 'shared' }, note: '', hist: [{ d: '2026-11-12', t: 'Logged by Dana' }, { d: '2026-11-13', t: 'Approved by Chris' }] },
+    { id: 'x3', title: 'Dentist cleaning', amt: 120, date: '2026-11-20', child: 'Maya', cat: 'Medical', by: 'B', splitA: 50, status: 'approved', att: null, note: '', hist: [{ d: '2026-11-20', t: 'Logged by Dana' }, { d: '2026-11-21', t: 'Approved by Chris' }] },
+    { id: 'x6', title: 'Ski lessons, 6 weeks', amt: 180, date: '2026-12-01', child: 'Leo', cat: 'Activities', by: 'A', splitA: 60, status: 'disputed', disputeNote: 'We agreed on the 4-week session, not 6. I’ll split $120.', att: { name: 'ski-school.jpg', vis: 'shared' }, note: '', hist: [{ d: '2026-12-01', t: 'Logged by Chris' }, { d: '2026-12-02', t: 'Disputed by Dana' }] },
+    { id: 'x4', title: 'Winter coat', amt: 90, date: '2026-12-02', child: 'Maya', cat: 'Clothing', by: 'A', splitA: 50, status: 'pending', att: { name: 'coat-receipt.jpg', vis: 'shared' }, note: 'Her old one doesn’t zip anymore.', hist: [{ d: '2026-12-02', t: 'Logged by Chris' }] },
+    { id: 'x5', title: 'Science museum field trip', amt: 35, date: '2026-12-03', child: 'Leo', cat: 'School', by: 'B', splitA: 50, status: 'pending', att: { name: 'permission-slip.jpg', vis: 'shared' }, note: '', hist: [{ d: '2026-12-03', t: 'Logged by Dana' }] }
+  ];
+}
+function seedPayments() {
+  return [{ id: 'p1', from: 'B', to: 'A', amt: 64, method: 'Zelle', date: '2026-11-10', alloc: [{ id: 'x1', amt: 64 }], status: 'received', recv: 64, reminders: 0, note: '', shot: null, hist: [{ d: '2026-11-10', t: 'Marked paid by Dana' }, { d: '2026-11-10', t: 'Confirmed by Chris' }] }];
+}
+function emptyForm() { return { child: null, cat: null, date: 'today', splitA: null, att: null, editId: null, err: {} }; }
+function emptyPay() { return { method: 'Venmo', pick: false, sel: {}, autoCredit: true, shot: null, err: {} }; }
+function emptyText() { return { amt: '', title: '', note: '', payAmt: '', part: '', sheet: '', email: '' }; }
+
+function fresh(kind) {
+  var s = {
+    viewer: 'A', nav: { A: [{ s: 'obWelcome' }], B: [{ s: 'home' }] },
+    setup: setupDefaults(), expenses: [], payments: [], limitHit: false,
+    form: emptyForm(), pay: emptyPay(), t: emptyText(), kb: null, sheet: null, toast: null, spot: null, seq: 10,
+    proto: { open: false, tab: 'C' }
+  };
+  var ready = function () { s.setup = { file: { name: 'Parenting plan (signed).pdf', meta: '24 pages · 3.1 MB' }, readStep: 3, place: 'school', clothing: '5050', invited: true, email: 'dana.morgan@email.com', confirmedB: true }; };
+  if (kind === 'upload') { s.nav.A = [{ s: 'obWelcome' }, { s: 'obUpload' }]; }
+  if (kind === 'review') { s.setup.file = { name: 'Parenting plan (signed).pdf', meta: '24 pages · 3.1 MB' }; s.setup.readStep = 3; s.nav.A = [{ s: 'obWelcome' }, { s: 'obUpload' }, { s: 'obReview' }]; }
+  if (kind === 'invite') { s.setup.file = { name: 'Parenting plan (signed).pdf', meta: '24 pages · 3.1 MB' }; s.setup.readStep = 3; s.setup.place = 'school'; s.setup.clothing = '5050'; s.nav.A = [{ s: 'obWelcome' }, { s: 'obUpload' }, { s: 'obReview' }, { s: 'obInvite' }]; }
+  if (kind === 'danaConfirm') { ready(); s.setup.confirmedB = false; s.viewer = 'B'; s.nav.A = [{ s: 'home' }]; }
+  if (kind === 'empty') { ready(); s.nav.A = [{ s: 'home' }]; }
+  if (kind === 'activity' || kind === 'log' || kind === 'approve' || kind === 'fix' || kind === 'pay' || kind === 'confirm' || kind === 'limit') {
+    ready(); s.expenses = seedExpenses(); s.payments = seedPayments(); s.nav.A = [{ s: 'home' }];
+  }
+  if (kind === 'log') { s.nav.A.push({ s: 'add' }); }
+  if (kind === 'approve') { s.viewer = 'B'; s.nav.B = [{ s: 'home' }, { s: 'expense', id: 'x4' }]; }
+  if (kind === 'fix') { s.nav.A.push({ s: 'expense', id: 'x6' }); }
+  if (kind === 'pay') { s.nav.A.push({ s: 'pay' }); }
+  if (kind === 'confirm') {
+    s.payments.push({ id: 'p2', from: 'A', to: 'B', amt: 150, method: 'Venmo', date: '2026-12-04', alloc: [{ id: 'x2', amt: 144 }, { id: 'x3', amt: 6 }], status: 'awaiting', recv: 0, reminders: 1, note: '', shot: { name: 'venmo-screenshot.png' }, hist: [{ d: '2026-12-04', t: 'Marked paid by Chris' }, { d: '2026-12-04', t: 'Reminder sent to Dana' }] });
+    s.viewer = 'B'; s.nav.B = [{ s: 'home' }, { s: 'payment', id: 'p2' }];
+  }
+  if (kind === 'limit') { s.limitHit = true; s.nav.A.push({ s: 'upgrade' }); }
+  return s;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = fresh('start');
+    this.timers = [];
+    this.lastKey = '';
+    this.rootEl = null;
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  later(fn, ms) { var t = setTimeout(fn, ms); this.timers.push(t); return t; }
+  componentDidUpdate() {
+    var st = this.state; var top = this.top();
+    var key = st.viewer + ':' + st.nav[st.viewer].length + ':' + top.s + ':' + (top.id || '');
+    if (key !== this.lastKey) {
+      this.lastKey = key;
+      if (this.rootEl) this.rootEl.querySelectorAll('.scroll').forEach(function (el) { el.scrollTop = 0; });
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (top.s === 'obReading' && st.setup.readStep < 3) this.runReading();
+    }
+  }
+  top() { var n = this.state.nav[this.state.viewer]; return n[n.length - 1]; }
+  // Let the press highlight read before moving on (reduced motion: no delay).
+  go(fn) { var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (reduce) fn(); else this.later(fn, 120); }
+  push(scr) { var v = this.state.viewer; var nav = Object.assign({}, this.state.nav); nav[v] = nav[v].concat([scr]); this.setState({ nav: nav, kb: null, sheet: null }); }
+  pop(n) { var v = this.state.viewer; var nav = Object.assign({}, this.state.nav); nav[v] = nav[v].slice(0, Math.max(1, nav[v].length - (n || 1))); this.setState({ nav: nav, kb: null, sheet: null }); }
+  root(scr) { var v = this.state.viewer; var nav = Object.assign({}, this.state.nav); nav[v] = [scr]; this.setState({ nav: nav, kb: null, sheet: null }); }
+  toast(text, variant, undo) {
+    var id = Date.now(); this.setState({ toast: { id: id, text: text, variant: variant || 'success', undo: undo || null } });
+    this.later(() => { if (this.state.toast && this.state.toast.id === id) this.setState({ toast: null }); }, undo ? 5000 : 2600);
+  }
+  runReading() {
+    var self = this;
+    [1, 2, 3].forEach(function (n) { self.later(function () { self.setState({ setup: Object.assign({}, self.state.setup, { readStep: n }) }); }, n * 900); });
+    this.later(function () { var nav = Object.assign({}, self.state.nav); nav.A = nav.A.slice(0, -1).concat([{ s: 'obReview' }]); self.setState({ nav: nav }); }, 3300);
+  }
+  monthCount() { return this.state.expenses.filter(function (e) { return e.date >= '2026-12-01'; }).length; }
+  limitReached() { return this.state.limitHit || this.monthCount() >= FREE_CAP; }
+  scrollTo(id) { var el = this.rootEl && this.rootEl.querySelector('#' + id); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+  // ---------- money ----------
+  allocStatus(e) {
+    var conf = 0, wait = 0;
+    this.state.payments.forEach(function (p) {
+      var left = p.status === 'received' ? p.amt : p.status === 'partial' ? p.recv : 0;
+      p.alloc.forEach(function (a) {
+        if (a.id !== e.id) { if (p.status === 'partial') left -= Math.min(left, a.amt); return; }
+        if (p.status === 'received') conf += a.amt;
+        else if (p.status === 'partial') { var c = Math.min(left, a.amt); conf += c; left -= c; }
+        else wait += a.amt;
+      });
+    });
+    var owed = owedOn(e);
+    return { owed: owed, conf: r2(conf), wait: r2(wait), remaining: r2(Math.max(0, owed - conf)) };
+  }
+  confirmedPaid(from) { return this.state.payments.reduce(function (s, p) { return s + (p.from !== from ? 0 : p.status === 'received' ? p.amt : p.status === 'partial' ? p.recv : 0); }, 0); }
+  balanceFor(me) {
+    var o = other(me), owe = 0, owedToMe = 0;
+    this.state.expenses.forEach(function (e) { if (e.status !== 'approved') return; if (e.by === o) owe += owedOn(e); else owedToMe += owedOn(e); });
+    return r2(owe - this.confirmedPaid(me) - (owedToMe - this.confirmedPaid(o)));
+  }
+  openFor(me) {
+    var self = this;
+    return this.state.expenses.filter(function (e) { return e.status === 'approved' && e.by === other(me); })
+      .map(function (e) { var a = self.allocStatus(e); return { e: e, left: r2(Math.max(0, a.remaining - a.wait)), a: a }; })
+      .filter(function (x) { return x.left > 0.004; })
+      .sort(function (x, y) { return x.e.date < y.e.date ? -1 : 1; });
+  }
+  expBadge(e, me) {
+    var o = NAMES[other(me)];
+    if (e.status === 'pending') return e.by === me ? ['Waiting for ' + o, 'gray'] : ['Needs your approval', 'warning'];
+    if (e.status === 'disputed') return ['Disputed', 'error'];
+    if (e.status === 'withdrawn') return ['Withdrawn', 'gray'];
+    var a = this.allocStatus(e);
+    if (a.owed <= 0.004) return ['Nothing to split', 'gray'];
+    if (a.remaining <= 0.004) return ['Paid', 'success'];
+    if (a.wait > 0) return ['Awaiting confirmation', 'brand'];
+    if (a.conf > 0) return [money(a.remaining) + ' left', 'gray'];
+    return ['Open', 'gray'];
+  }
+  payBadge(p) {
+    if (p.status === 'received') return ['Received', 'success'];
+    if (p.status === 'partial') return ['Partially received', 'warning'];
+    if (p.status === 'notyet') return ['Not received yet', 'error'];
+    return ['Awaiting confirmation', 'brand'];
+  }
+  allocate(amount, list) {
+    var left = amount, out = [];
+    list.forEach(function (x) { if (left <= 0.004) { out.push(0); return; } var a = Math.min(left, x.left); out.push(r2(a)); left = r2(left - a); });
+    return { parts: out, leftover: r2(Math.max(0, left)) };
+  }
+
+  // ---------- typing ----------
+  setText(f, val) { var t = Object.assign({}, this.state.t); t[f] = val; this.setState({ t: t }); }
+  numOk(s) { return /^\d{0,6}(\.\d{0,2})?$/.test(s); }
+  keyIn(ch) {
+    var kb = this.state.kb; if (!kb) return; var cur = this.state.t[kb.f] || '';
+    if (kb.kind === 'num') { var nx = cur + ch; if (ch === '.' && cur === '') nx = '0.'; if (!this.numOk(nx)) return; this.setText(kb.f, nx); }
+    else this.setText(kb.f, cur + ch);
+  }
+  delIn() { var kb = this.state.kb; if (!kb) return; var cur = this.state.t[kb.f] || ''; this.setText(kb.f, cur.slice(0, -1)); }
+  focusField(f, kind, e) {
+    var el = e && e.target;
+    this.setState({ kb: { f: f, kind: kind } });
+    this.later(function () { if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, 60);
+  }
+
+  // ---------- actions ----------
+  sendExpense() {
+    var st = this.state, f = st.form, t = st.t, amt = parseFloat(t.amt);
+    var err = { amt: !(amt > 0), title: !t.title.trim(), child: !f.child, cat: !f.cat };
+    var first = err.amt ? 'f-amt' : err.title ? 'f-title' : err.child ? 'f-child' : err.cat ? 'f-cat' : null;
+    if (first) { this.setState({ form: Object.assign({}, f, { err: err }) }); this.scrollTo(first); return; }
+    var me = st.viewer, splits = splitsFrom(st.setup), def = splits[f.cat];
+    var splitA = f.splitA != null ? f.splitA : def === 'own' ? (me === 'A' ? 100 : 0) : def;
+    var date = f.date === 'yesterday' ? '2026-12-03' : f.date === 'earlier' ? '2026-11-28' : TODAY;
+    var list = st.expenses.slice();
+    if (f.editId) {
+      list = list.map(function (e) { return e.id !== f.editId ? e : Object.assign({}, e, { title: t.title.trim(), amt: r2(amt), child: f.child, cat: f.cat, splitA: splitA, att: f.att, note: t.note, status: 'pending', disputeNote: null, hist: e.hist.concat([{ d: TODAY, t: 'Edited and resent by ' + NAMES[me] }]) }); });
+      this.setState({ expenses: list, form: emptyForm(), t: emptyText() });
+      this.pop(2);
+      this.toast('Sent back to ' + NAMES[other(me)] + ' for approval');
+      return;
+    }
+    if (this.limitReached()) { this.push({ s: 'upgrade', fromAdd: true }); return; }
+    var id = 'x' + (st.seq + 1);
+    list.push({ id: id, title: t.title.trim(), amt: r2(amt), date: date, child: f.child, cat: f.cat, by: me, splitA: splitA, status: 'pending', att: f.att, note: t.note, hist: [{ d: TODAY, t: 'Logged by ' + NAMES[me] }] });
+    var self = this;
+    this.setState({ expenses: list, seq: st.seq + 1, form: emptyForm(), t: emptyText() });
+    this.pop();
+    this.toast('Sent to ' + NAMES[other(me)] + ' for approval', 'success', { label: 'Undo', onPress: function () { self.setState({ expenses: self.state.expenses.filter(function (e) { return e.id !== id; }), toast: null }); } });
+  }
+  sendPayment(open, alloc) {
+    var st = this.state, me = st.viewer, amt = parseFloat(st.t.payAmt);
+    if (!(amt > 0)) { this.setState({ pay: Object.assign({}, st.pay, { err: { amt: true } }) }); this.scrollTo('f-payamt'); return; }
+    var parts = [];
+    open.forEach(function (x, i) { if (alloc.parts[i] > 0) parts.push({ id: x.e.id, amt: alloc.parts[i] }); });
+    var id = 'p' + (st.seq + 1), o = NAMES[other(me)];
+    var p = { id: id, from: me, to: other(me), amt: r2(amt), method: st.pay.method, date: TODAY, alloc: parts, status: 'awaiting', recv: 0, reminders: 1, note: '', shot: st.pay.shot, credit: alloc.leftover, autoCredit: st.pay.autoCredit, hist: [{ d: TODAY, t: 'Marked paid by ' + NAMES[me] }, { d: TODAY, t: 'Reminder sent to ' + o }] };
+    this.setState({ payments: st.payments.concat([p]), seq: st.seq + 1, pay: emptyPay(), t: emptyText() });
+    this.pop();
+    this.toast('Payment recorded. ' + o + ' will be asked to confirm.');
+  }
+  updExpense(id, fn) { this.setState({ expenses: this.state.expenses.map(function (e) { return e.id === id ? fn(e) : e; }) }); }
+  updPayment(id, fn) { this.setState({ payments: this.state.payments.map(function (p) { return p.id === id ? fn(p) : p; }) }); }
+
+  renderVals() {
+    var self = this, st = this.state, U = window.UntitledUI || {}, ic = U.Icons || {};
+    var me = st.viewer, o = other(me), meN = NAMES[me], oN = NAMES[o];
+    var topS = this.top(), scr = topS.s;
+    // Dana's entry state follows setup.
+    if (me === 'B' && !st.setup.confirmedB && scr === 'home') scr = st.setup.invited ? 'obReview' : 'notInvited';
+    var s = {}; ['obWelcome', 'obUpload', 'obReading', 'obReview', 'obInvite', 'obSent', 'notInvited', 'home', 'activity', 'add', 'expense', 'pay', 'payment', 'upgrade'].forEach(function (k) { s[k] = scr === k; });
+    var kb = st.kb;
+    var v = { s: s, yes: true, me: meN, other: oN, meInitial: meN[0], noKb: !kb, padB: kb ? '360px' : '24px' };
+    var splits = splitsFrom(st.setup);
+
+    // ---- onboarding
+    var su = st.setup;
+    v.ob = {
+      noFile: !su.file, hasFile: !!su.file, fileName: su.file ? su.file.name : '', fileMeta: su.file ? su.file.meta : '',
+      steps: ['Custody schedule and exchanges', 'Holidays and summer', 'Expense splits'].map(function (l, i) {
+        var done = su.readStep > i, active = su.readStep === i;
+        return { label: l, done: done, active: active, todo: !done && !active, color: done ? 'var(--color-text-primary)' : active ? 'var(--color-text-secondary)' : 'var(--color-text-quaternary)' };
+      })
+    };
+    var PLACE = { school: 'At school on Fridays (or the receiving parent’s home when school is out)', receiving: 'At the receiving parent’s home', library: 'Newton Free Library parking lot' };
+    var CLOTH = { '5050': '50 / 50', '6040': 'Chris 60% · Dana 40%', own: 'Each parent pays for clothes at their home' };
+    var isDanaReview = me === 'B';
+    var mk = function (label, value, page, quote) { return { label: label, value: value, page: page, quote: quote }; };
+    var flagRow = function (key, label, q, page, val, valText) { return { key: key, label: label, flagQuote: q, page: page, val: val, valText: valText }; };
+    var sections = [
+      { label: 'Family', rows: [mk('Parents', 'Chris Morgan and Dana Morgan', 'Page 1', '“This Parenting Plan is entered into by Christopher Morgan (“Father”) and Dana Morgan (“Mother”)…”'), mk('Children', 'Maya (9) and Leo (6)', 'Page 1', '“…concerning the minor children, Maya Morgan, born 2017, and Leo Morgan, born 2020.”')] },
+      { label: 'Schedule', rows: [
+        mk('Regular schedule', 'Alternating weeks', 'Page 4', '“The children shall reside with each parent on an alternating weekly basis.”'),
+        mk('Exchanges', 'Fridays at 5:00 PM', 'Page 4', '“Exchanges shall occur each Friday at 5:00 p.m.…”'),
+        flagRow('place', 'Exchange place', 'at a reasonable location agreed by the parties', 'Page 4', su.place, su.place ? PLACE[su.place] : ''),
+        mk('Thanksgiving', 'With Dana in even years (2026), with Chris in odd years', 'Page 5', '“Mother shall have Thanksgiving in even-numbered years; Father in odd-numbered years.”'),
+        mk('Summer', 'Two non-consecutive weeks each', 'Page 6', '“Each parent may designate two (2) non-consecutive weeks of summer vacation…”')] },
+      { label: 'Expense splits', rows: [
+        mk('Medical and dental', '50 / 50', 'Page 7', '“Uninsured medical and dental expenses shall be divided equally.”'),
+        mk('School', '50 / 50', 'Page 7', '“School tuition, fees and supplies shall be shared equally.”'),
+        mk('Activities', 'Chris 60% · Dana 40%', 'Page 8', '“Extracurricular activity costs shall be paid sixty percent (60%) by Father and forty percent (40%) by Mother.”'),
+        mk('Childcare', '50 / 50', 'Page 8', '“Work-related childcare shall be divided equally.”'),
+        flagRow('clothing', 'Clothing', 'as agreed between the parties', 'Page 8', su.clothing, su.clothing ? CLOTH[su.clothing] : '')] }
+    ];
+    var flagged = [];
+    v.rv = {
+      isChris: !isDanaReview, isDana: isDanaReview, canBack: !isDanaReview,
+      navTitle: isDanaReview ? 'Shared setup' : 'Step 2 of 3',
+      title: isDanaReview ? 'Chris set up your shared agreement' : 'Check what we found',
+      sub: isDanaReview ? 'Check each item against your agreement. Splits and the calendar go live when you confirm.' : 'Tap a page number to see the wording. Fix anything that’s wrong before you invite Dana.',
+      sections: sections.map(function (sec) {
+        return { label: sec.label, rows: sec.rows.map(function (r) {
+          if (r.key) {
+            var open = !r.val; if (open) flagged.push(r.key);
+            var spot = st.spot === r.key;
+            return { domId: 'flag-' + r.key, cls: spot ? 'spot' : '', label: r.label, ok: !open || isDanaReview, flag: open && !isDanaReview, value: r.valText || 'Not set', quote: r.flagQuote, page: r.page, srcAria: 'Show ' + r.page + ' wording', byNote: !open, by: isDanaReview ? 'Filled in by Chris' : 'You filled this in',
+              fill: function () { self.setState({ sheet: { k: 'fill', key: r.key, pick: r.val } }); },
+              src: function () { self.setState({ sheet: { k: 'source', title: r.label, ref: r.page, quote: '“…' + r.flagQuote + '…”' } }); } };
+          }
+          return { domId: '', cls: '', label: r.label, ok: true, flag: false, value: r.value, page: r.page, srcAria: 'Show ' + r.page + ' wording', byNote: false, by: '', fill: null,
+            src: function () { self.setState({ sheet: { k: 'source', title: r.label, ref: r.page, quote: r.quote } }); } };
+        }) };
+      })
+    };
+    v.rv.flagLine = flagged.length > 0 && !isDanaReview;
+    v.rv.flagText = flagged.length === 1 ? '1 item uses vague wording and needs your input.' : flagged.length + ' items use vague wording and need your input.';
+    v.rv.contOpacity = flagged.length ? 0.5 : 1;
+    v.inv = { cls: 'fld' + (st.form.err.email ? ' err' : ''), err: !!st.form.err.email, to: su.email || 'Dana' };
+
+    // ---- balance & home
+    var bal = this.balanceFor(me);
+    var lines = [];
+    var pendMine = 0, pendTheirs = 0;
+    st.expenses.forEach(function (e) { if (e.status !== 'pending') return; if (e.by === me) pendMine += owedOn(e); else pendTheirs += r2(e.amt * share(e, me) / 100); });
+    if (pendMine > 0) lines.push({ text: '+' + money(pendMine) + ' waiting for ' + oN + '’s approval' });
+    if (pendTheirs > 0) lines.push({ text: '+' + money(pendTheirs) + ' waiting for your approval' });
+    st.payments.forEach(function (p) {
+      if (p.status !== 'awaiting' && p.status !== 'notyet') return;
+      if (p.from === me) lines.push({ text: money(p.amt) + ' paid, waiting for ' + oN + ' to confirm' });
+      else lines.push({ text: oN + ' marked ' + money(p.amt) + ' as paid. Confirm it below.' });
+    });
+    var cnt = st.limitHit ? FREE_CAP : Math.min(FREE_CAP, this.monthCount());
+    v.home = {
+      setupPending: me === 'A' && su.invited && !su.confirmedB,
+      settled: Math.abs(bal) < 0.005,
+      balLabel: Math.abs(bal) < 0.005 ? 'You and ' + oN + ' are settled' : bal > 0 ? 'You owe ' + oN : oN + ' owes you',
+      balAmt: Math.abs(bal) < 0.005 ? '$0.00' : money(bal),
+      lines: lines,
+      capText: cnt + ' of ' + FREE_CAP + ' free expenses used this month',
+      capColor: cnt >= FREE_CAP ? 'var(--color-text-error-primary)' : 'var(--color-text-tertiary)'
+    };
+    var needs = [];
+    st.expenses.forEach(function (e) {
+      if (e.status === 'pending' && e.by === o) needs.push({ icon: ic.Receipt, tone: 'warning', title: e.title, meta: oN + ' logged ' + money(e.amt) + ' · Your share ' + money(e.amt * share(e, me) / 100), go: function () { self.go(function () { self.push({ s: 'expense', id: e.id }); }); } });
+      if (e.status === 'disputed' && e.by === me) needs.push({ icon: ic.MessageTextSquare01, tone: 'error', title: e.title, meta: oN + ' disputed this. Edit or withdraw it.', go: function () { self.go(function () { self.push({ s: 'expense', id: e.id }); }); } });
+    });
+    st.payments.forEach(function (p) {
+      if (p.to === me && p.status === 'awaiting') needs.push({ icon: ic.BankNote02, tone: 'brand', title: 'Did you get ' + money(p.amt) + '?', meta: oN + ' paid by ' + p.method + ' on ' + fmtDate(p.date), go: function () { self.go(function () { self.push({ s: 'payment', id: p.id }); }); } });
+    });
+    v.home.needs = needs; v.home.needsNone = needs.length === 0;
+
+    // ---- activity rows (shared by Home and Activity)
+    var rowsAll = [];
+    st.expenses.forEach(function (e) {
+      var b = self.expBadge(e, me);
+      rowsAll.push({ d: e.date, k: 'e' + e.id, icon: ic.Receipt, title: e.title, meta: e.child + ' · ' + e.cat + ' · ' + fmtDate(e.date), amt: money(e.amt), badge: b[0], badgeColor: b[1], go: function () { self.go(function () { self.push({ s: 'expense', id: e.id }); }); } });
+    });
+    st.payments.forEach(function (p) {
+      var b = self.payBadge(p);
+      rowsAll.push({ d: p.date, k: 'p' + p.id, icon: ic.BankNote02, title: (p.from === me ? 'You paid ' + oN : oN + ' paid you'), meta: p.method + ' · ' + fmtDate(p.date), amt: money(p.amt), badge: b[0], badgeColor: b[1], go: function () { self.go(function () { self.push({ s: 'payment', id: p.id }); }); } });
+    });
+    rowsAll.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (a.k < b.k ? 1 : -1); });
+    v.home.recent = rowsAll.slice(0, 4); v.home.recentNone = rowsAll.length === 0; v.home.hasMore = rowsAll.length > 4;
+    var groups = [];
+    rowsAll.forEach(function (r) { var p = r.d.split('-'), label = MONTHS_LONG[+p[1] - 1] + ' ' + p[0]; var g = groups[groups.length - 1]; if (!g || g.label !== label) { g = { label: label, rows: [] }; groups.push(g); } g.rows.push(r); });
+    v.act = { groups: groups, none: rowsAll.length === 0 };
+
+    // ---- tabs
+    var tabsOn = s.home || s.activity;
+    v.tabs = tabsOn;
+    var tabOf = function (on, fn) { return { cur: on ? 'page' : undefined, color: on ? 'var(--color-fg-brand-primary)' : 'var(--color-text-quaternary)', go: fn }; };
+    v.tab = {
+      home: tabOf(s.home, function () { self.root({ s: 'home' }); }),
+      act: tabOf(s.activity, function () { self.root({ s: 'activity' }); }),
+      cal: tabOf(false, function () { self.toast('Calendar comes in a later round', 'neutral'); }),
+      files: tabOf(false, function () { self.toast('Files come in a later round', 'neutral'); })
+    };
+
+    // ---- add / edit expense
+    var f = st.form, err = f.err || {};
+    var cat = f.cat, def = cat ? splits[cat] : null;
+    var splitA = f.splitA != null ? f.splitA : def === 'own' ? (me === 'A' ? 100 : 0) : def;
+    var amtN = parseFloat(st.t.amt) || 0;
+    var mineP = splitA == null ? null : (me === 'A' ? splitA : 100 - splitA);
+    var editing = !!f.editId, editE = editing ? st.expenses.find(function (e) { return e.id === f.editId; }) : null;
+    v.add = {
+      navTitle: editing ? 'Edit expense' : 'New expense',
+      sendLabel: editing ? 'Resend to ' + oN : 'Send to ' + oN,
+      disputeNote: !!(editE && editE.disputeNote), disputeText: editE ? editE.disputeNote : '',
+      amtCls: 'fld' + (err.amt ? ' err' : ''), titleCls: 'fld' + (err.title ? ' err' : ''), catCls: 'fld' + (err.cat ? ' err' : ''),
+      errAmt: !!err.amt, errTitle: !!err.title, errChild: !!err.child, errCat: !!err.cat,
+      childKeys: new Set(f.child ? [f.child] : []), dateKeys: new Set([f.date]),
+      catLabel: cat || 'Choose a category', catColor: cat ? 'var(--color-text-primary)' : 'var(--color-text-placeholder)',
+      splitLabel: splitA == null ? 'Choose a category first' : (f.splitA != null ? splitTextFor(splitA, me) + ' (this expense only)' : splitTextFor(splitA, me) + ' · ' + cat + ' default'),
+      splitMeta: splitA == null ? 'Uses the split from your agreement' : (amtN > 0 ? 'You pay ' + money(amtN * mineP / 100) + ' · ' + oN + ' pays ' + money(amtN * (100 - mineP) / 100) : 'From your agreement'),
+      noAtt: !f.att, hasAtt: !!f.att, attName: f.att ? f.att.name : '', visKeys: new Set([f.att ? f.att.vis : 'shared']),
+      attVisText: f.att && f.att.vis === 'private' ? 'Only you can see it' : 'You and ' + oN + ' can see it'
+    };
+
+    // ---- expense detail
+    var ex = topS.s === 'expense' ? st.expenses.find(function (e) { return e.id === topS.id; }) : null;
+    v.ex = { facts: [], hist: [] };
+    if (ex) {
+      var b = this.expBadge(ex, me), a = this.allocStatus(ex), myShare = r2(ex.amt * share(ex, me) / 100);
+      var facts = [
+        { k: 'Child', v: ex.child }, { k: 'Category', v: ex.cat }, { k: 'Date', v: fmtDate(ex.date) },
+        { k: 'Logged by', v: ex.by === me ? 'You' : oN },
+        { k: 'Split', v: splitTextFor(ex.splitA, me) },
+        { k: ex.by === me ? oN + '’s share' : 'Your share', v: money(ex.by === me ? a.owed : myShare) }
+      ];
+      if (ex.status === 'approved' && a.owed > 0) {
+        if (a.conf > 0) facts.push({ k: 'Paid and confirmed', v: money(a.conf) });
+        if (a.wait > 0) facts.push({ k: 'Paid, awaiting confirmation', v: money(a.wait) });
+        facts.push({ k: 'Remaining', v: money(a.remaining) });
+      }
+      if (ex.note) facts.push({ k: 'Note', v: ex.note });
+      var attVisible = ex.att && (ex.att.vis === 'shared' || ex.by === me);
+      v.ex = {
+        badge: b[0], badgeColor: b[1], amt: money(ex.amt), title: ex.title, sub: ex.child + ' · ' + ex.cat + ' · ' + fmtDate(ex.date),
+        facts: facts, hist: ex.hist.map(function (h) { return { d: fmtDate(h.d), t: h.t }; }),
+        hasAtt: !!attVisible, attName: ex.att ? ex.att.name : '', attVis: ex.att && ex.att.vis === 'private' ? 'Only you can see it' : 'Shared with ' + (ex.by === me ? oN : 'you'),
+        hasDispute: ex.status === 'disputed', disputeBy: ex.by === me ? oN + ' disputed this' : 'You disputed this', disputeText: ex.disputeNote || '',
+        canApprove: ex.status === 'pending' && ex.by === o,
+        canFix: ex.status === 'disputed' && ex.by === me,
+        canWithdraw: ex.status === 'pending' && ex.by === me,
+        waitText: 'Waiting for ' + oN + ' to approve or dispute it.',
+        canPay: ex.status === 'approved' && ex.by === o && a.remaining - a.wait > 0.004
+      };
+      v.ex.hasFooter = v.ex.canApprove || v.ex.canFix || v.ex.canWithdraw || v.ex.canPay;
+    }
+
+    // ---- record payment
+    var open = this.openFor(me), pf = st.pay, payAmt = parseFloat(st.t.payAmt) || 0;
+    var chosen = pf.pick ? open.filter(function (x) { return pf.sel[x.e.id]; }) : open;
+    var al = this.allocate(payAmt, chosen);
+    var totalOpen = r2(open.reduce(function (s2, x) { return s2 + x.left; }, 0));
+    v.pay = {
+      amtCls: 'fld' + (pf.err.amt ? ' err' : ''), errAmt: !!pf.err.amt,
+      showFull: totalOpen > 0 && payAmt !== totalOpen, fullLabel: 'Pay everything you owe (' + money(totalOpen) + ')',
+      methodKeys: new Set([pf.method]), pick: pf.pick, hasOpen: open.length > 0, noOpen: open.length === 0,
+      pickToggleLabel: pf.pick ? 'Use oldest first' : 'Choose expenses',
+      modeHelp: open.length === 0 ? '' : pf.pick ? 'Pick the expenses this payment covers.' : 'Oldest open expenses are paid first.',
+      open: open.map(function (x) {
+        var idx = chosen.indexOf(x), part = idx >= 0 ? al.parts[idx] : 0, after = r2(x.left - part);
+        return { title: x.e.title, meta: oN + ' · ' + fmtDate(x.e.date) + ' · ' + money(x.left) + ' owed', aria: 'Apply to ' + x.e.title, sel: !!pf.sel[x.e.id],
+          apply: part > 0 ? money(part) : '–', applyColor: part > 0 ? 'var(--color-text-primary)' : 'var(--color-text-quaternary)',
+          after: part > 0 ? (after > 0.004 ? money(after) + ' left' : 'Paid off') : '',
+          toggle: function () { var sel = Object.assign({}, self.state.pay.sel); sel[x.e.id] = !sel[x.e.id]; self.setState({ pay: Object.assign({}, self.state.pay, { sel: sel }) }); } };
+      }),
+      hasLeft: payAmt > 0 && al.leftover > 0.004,
+      leftText: money(al.leftover) + ' is more than you owe on these. It becomes a credit with ' + oN + '.',
+      autoCredit: pf.autoCredit, noShot: !pf.shot, hasShot: !!pf.shot, shotName: pf.shot ? pf.shot.name : '',
+      sendLabel: payAmt > 0 ? 'Send ' + money(payAmt) + ' payment record' : 'Send payment record'
+    };
+
+    // ---- payment detail
+    var pm = topS.s === 'payment' ? st.payments.find(function (p) { return p.id === topS.id; }) : null;
+    v.pm = { alloc: [], hist: [] };
+    if (pm) {
+      var pb = this.payBadge(pm), mine = pm.from === me;
+      var note = '';
+      if (pm.status === 'partial') note = (mine ? oN + ' received ' : 'You received ') + money(pm.recv) + ' of ' + money(pm.amt) + '.' + (pm.note ? ' “' + pm.note + '”' : '');
+      if (pm.status === 'notyet') note = (mine ? oN + ' says it hasn’t arrived yet.' : 'You said it hasn’t arrived yet.') + (pm.note ? ' “' + pm.note + '”' : '');
+      if (pm.credit > 0.004) note = (note ? note + ' ' : '') + money(pm.credit) + ' becomes credit ' + (pm.autoCredit ? 'for the next expense.' : 'and stays unapplied.');
+      v.pm = {
+        badge: pb[0], badgeColor: pb[1], amt: money(pm.amt), title: mine ? 'You paid ' + oN : oN + ' paid you',
+        sub: pm.method + ' · ' + fmtDate(pm.date) + (pm.shot ? ' · Screenshot attached' : ''),
+        hasNote: !!note, note: note,
+        alloc: pm.alloc.map(function (a2) { var e = st.expenses.find(function (x) { return x.id === a2.id; }); return { title: e ? e.title : a2.id, amt: money(a2.amt), go: function () { self.go(function () { self.push({ s: 'expense', id: a2.id }); }); } }; }),
+        hist: pm.hist.map(function (h) { return { d: fmtDate(h.d), t: h.t }; }),
+        canConfirm: !mine && (pm.status === 'awaiting' || pm.status === 'notyet'),
+        canRemind: mine && (pm.status === 'awaiting' || pm.status === 'notyet'),
+        remindText: 'Reminded ' + pm.reminders + (pm.reminders === 1 ? ' time' : ' times') + '. ' + oN + ' gets another reminder in 2 days, then weekly.'
+      };
+      v.pm.hasFooter = v.pm.canConfirm || v.pm.canRemind;
+    }
+
+    // ---- upgrade
+    v.up = { draftLine: topS.fromAdd ? 'Your draft is saved.' : '', perks: [{ t: 'Unlimited expenses' }, { t: 'Unlimited receipts and screenshots' }, { t: 'Receipt scanning fills in the amount' }, { t: 'Unlimited PDF exports, no watermark' }] };
+
+    // ---- sheets
+    var sh = st.sheet || {};
+    v.sh = { cat: sh.k === 'cat', split: sh.k === 'split', source: sh.k === 'source', fill: sh.k === 'fill', note: sh.k === 'note' };
+    v.sh.cats = CATS.map(function (c) { var d = splits[c]; return { label: c, meta: d === 'own' ? 'Each parent pays their own' : splitTextFor(d, me), sel: f.cat === c, pick: function () { self.setState({ form: Object.assign({}, self.state.form, { cat: c, splitA: null, err: Object.assign({}, self.state.form.err, { cat: false }) }), sheet: null }); } }; });
+    var curSplit = splitA;
+    v.sh.splits = [null, 50, 60, 40, 70, 30, 100, 0].map(function (val) {
+      var a = val == null ? null : (me === 'A' ? val : 100 - val);
+      var label = val == null ? 'Use the ' + (cat || 'category') + ' default' : val === 100 ? 'You pay all of it' : val === 0 ? oN + ' pays all of it' : splitTextFor(a, me);
+      var meta = val == null ? (def == null ? '' : def === 'own' ? 'Each parent pays their own' : splitTextFor(def, me)) : (amtN > 0 ? 'You pay ' + money(amtN * val / 100) : '');
+      var sel = val == null ? f.splitA == null : (f.splitA != null && (me === 'A' ? f.splitA : 100 - f.splitA) === val);
+      return { label: label, meta: meta, sel: sel, pick: function () { self.setState({ form: Object.assign({}, self.state.form, { splitA: a }), sheet: null }); } };
+    });
+    v.sh.srcTitle = sh.title || ''; v.sh.srcRef = sh.ref || ''; v.sh.srcQuote = sh.quote || '';
+    var FILL = { place: { title: 'Exchange place', quote: 'at a reasonable location agreed by the parties', page: 'Page 4', opts: [['school', PLACE.school], ['receiving', PLACE.receiving], ['library', PLACE.library]] },
+      clothing: { title: 'Clothing', quote: 'as agreed between the parties', page: 'Page 8', opts: [['5050', CLOTH['5050']], ['6040', CLOTH['6040']], ['own', CLOTH.own]] } };
+    var fd = FILL[sh.key] || FILL.place;
+    v.sh.fillTitle = fd.title; v.sh.fillQuote = fd.quote; v.sh.fillPage = fd.page; v.sh.fillNone = !sh.pick;
+    v.sh.fillOpts = fd.opts.map(function (op) { return { label: op[1], sel: sh.pick === op[0], pick: function () { self.setState({ sheet: Object.assign({}, self.state.sheet, { pick: op[0] }) }); } }; });
+    var nk = sh.kind;
+    v.sh.isPartial = nk === 'partial';
+    v.sh.noteTitle = nk === 'dispute' ? 'Dispute expense' : nk === 'partial' ? 'Partially received' : 'Not received yet';
+    v.sh.noteHelp = nk === 'dispute' ? 'Tell ' + oN + ' what’s wrong. It stays out of the balance until ' + oN + ' edits and resends it, or withdraws it.' : nk === 'partial' ? 'The amount you received counts now. ' + oN + ' sees the rest as not received.' : oN + ' sees your note and keeps getting reminders until you confirm.';
+    v.sh.noteLabel = nk === 'dispute' ? 'What’s wrong?' : 'Note for ' + oN + ' (optional)';
+    v.sh.notePh = nk === 'dispute' ? 'e.g. We agreed on the 4-week session' : 'e.g. Venmo shows pending';
+    v.sh.noteSubmit = nk === 'dispute' ? 'Send dispute' : nk === 'partial' ? 'Confirm amount' : 'Send';
+    v.sh.noteErr = !!sh.err; v.sh.noteCls = 'fld' + (sh.err ? ' err' : '');
+    v.sh.partErr = !!sh.partErr; v.sh.partErrText = sh.partErr || ''; v.sh.partCls = 'fld' + (sh.partErr ? ' err' : '');
+
+    // ---- toast (sits 12pt above the tab bar or footer)
+    var tst = st.toast;
+    v.toast = { show: !!tst, text: tst ? tst.text : '', variant: tst ? tst.variant : 'success', action: tst && tst.undo ? tst.undo : undefined, bottom: tabsOn ? '95px' : '102px' };
+
+    // ---- keyboards
+    var numKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(function (k) {
+      return { label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : k === '.' ? 'Decimal point' : k, bg: k === '.' || k === 'del' ? '#ABB0BA' : '#FFFFFF', press: function () { if (k === 'del') self.delIn(); else self.keyIn(k); } };
+    });
+    v.kb = { text: !!kb && kb.kind !== 'num', num: !!kb && kb.kind === 'num', kind: kb && kb.kind === 'email' ? 'email' : 'text', ret: 'done', keys: numKeys,
+      sugg: kb && kb.f === 'email' ? ['dana.morgan@email.com'] : [] };
+
+    // ---- handlers
+    var chg = {}, foc = {};
+    ['amt', 'payAmt', 'part'].forEach(function (k) { chg[k] = function (e) { var val = e.target.value; if (self.numOk(val)) self.setText(k, val); }; foc[k] = function (e) { self.focusField(k, 'num', e); }; });
+    ['title', 'note', 'sheet'].forEach(function (k) { chg[k] = function (e) { self.setText(k, e.target.value); }; foc[k] = function (e) { self.focusField(k, 'text', e); }; });
+    chg.email = function (e) { self.setText('email', e.target.value); }; foc.email = function (e) { self.focusField('email', 'email', e); };
+    var curPay = pm;
+    var h = {
+      ch: chg, fo: foc,
+      hold: function (e) { if (e && e.preventDefault) e.preventDefault(); },
+      key: function (c) { self.keyIn(c); }, del: function () { self.delIn(); },
+      sugg: function (txt) { if (self.state.kb) self.setText(self.state.kb.f, txt); },
+      closeKb: function () { self.setState({ kb: null }); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); },
+      outside: function (e) { if (!self.state.kb) return; var tg = e.target; if (tg && tg.closest && (tg.closest('.fld') || tg.closest('[role=group]'))) return; self.setState({ kb: null }); },
+      notInProto: function () { self.toast('Not part of this prototype', 'neutral'); },
+      back: function () { self.go(function () { self.pop(); }); },
+      obStart: function () { self.push({ s: 'obUpload' }); },
+      pickPdf: function () { self.setState({ setup: Object.assign({}, self.state.setup, { file: { name: 'Parenting plan (signed).pdf', meta: '24 pages · 3.1 MB' } }) }); },
+      pickPhotos: function () { self.setState({ setup: Object.assign({}, self.state.setup, { file: { name: '24 photos of your agreement', meta: '24 pages · 18 MB' } }) }); },
+      clearFile: function () { self.setState({ setup: Object.assign({}, self.state.setup, { file: null }) }); },
+      obRead: function () { self.setState({ setup: Object.assign({}, self.state.setup, { readStep: 0, place: null, clothing: null }) }); self.push({ s: 'obReading' }); },
+      reviewContinue: function () {
+        var first = !self.state.setup.place ? 'place' : !self.state.setup.clothing ? 'clothing' : null;
+        if (first) { self.setState({ spot: first }); self.scrollTo('flag-' + first); self.later(function () { self.setState({ spot: null }); }, 3400); return; }
+        self.push({ s: 'obInvite' });
+      },
+      saveFill: function () { var sh2 = self.state.sheet; var su2 = Object.assign({}, self.state.setup); su2[sh2.key] = sh2.pick; self.setState({ setup: su2, sheet: null }); },
+      sendInvite: function () {
+        var em = self.state.t.email.trim();
+        if (!/^\S+@\S+\.\S+$/.test(em)) { self.setState({ form: Object.assign({}, self.state.form, { err: { email: true } }) }); return; }
+        self.setState({ setup: Object.assign({}, self.state.setup, { invited: true, email: em }), form: emptyForm() });
+        self.push({ s: 'obSent' });
+      },
+      toHome: function () { self.root({ s: 'home' }); },
+      danaConfirm: function () { var nav = Object.assign({}, self.state.nav); nav.B = [{ s: 'home' }]; self.setState({ setup: Object.assign({}, self.state.setup, { confirmedB: true }), nav: nav }); self.toast('Setup confirmed. Splits are live for you both.'); },
+      tabActivity: function () { self.root({ s: 'activity' }); },
+      openAdd: function () { if (self.limitReached()) { self.push({ s: 'upgrade' }); return; } self.setState({ form: emptyForm(), t: emptyText() }); self.push({ s: 'add' }); },
+      openPay: function () { self.setState({ pay: emptyPay(), t: emptyText() }); self.push({ s: 'pay' }); },
+      pickChild: function (keys) { var k = Array.from(keys)[0] || null; self.setState({ form: Object.assign({}, self.state.form, { child: k, err: Object.assign({}, self.state.form.err, { child: false }) }) }); },
+      pickDate: function (keys) { var k = Array.from(keys)[0]; if (!k) return; if (k === 'earlier') self.toast('Prototype: Earlier sets Nov 28', 'neutral'); self.setState({ form: Object.assign({}, self.state.form, { date: k }) }); },
+      openCat: function () { self.setState({ sheet: { k: 'cat' }, kb: null }); },
+      openSplit: function () { if (!self.state.form.cat) { self.setState({ form: Object.assign({}, self.state.form, { err: Object.assign({}, self.state.form.err, { cat: true }) }) }); self.scrollTo('f-cat'); return; } self.setState({ sheet: { k: 'split' }, kb: null }); },
+      addAtt: function () { self.setState({ form: Object.assign({}, self.state.form, { att: { name: 'receipt-dec4.jpg', vis: 'shared' } }) }); },
+      rmAtt: function () { self.setState({ form: Object.assign({}, self.state.form, { att: null }) }); },
+      pickVis: function (keys) { var k = Array.from(keys)[0]; if (!k) return; self.setState({ form: Object.assign({}, self.state.form, { att: Object.assign({}, self.state.form.att, { vis: k }) }) }); },
+      sendExpense: function () { self.sendExpense(); },
+      closeSheet: function () { self.setState({ sheet: null, kb: null }); },
+      approve: function () { var id = topS.id; self.updExpense(id, function (e) { return Object.assign({}, e, { status: 'approved', hist: e.hist.concat([{ d: TODAY, t: 'Approved by ' + meN }]) }); }); self.pop(); self.toast('Approved. It’s now in your balance.'); },
+      openDispute: function () { self.setText('sheet', ''); self.setState({ sheet: { k: 'note', kind: 'dispute' } }); },
+      editResend: function () {
+        var e = ex; self.setState({ form: { child: e.child, cat: e.cat, date: e.date === TODAY ? 'today' : e.date === '2026-12-03' ? 'yesterday' : 'earlier', splitA: e.splitA, att: e.att, editId: e.id, err: {} }, t: Object.assign(emptyText(), { amt: String(e.amt), title: e.title, note: e.note || '' }) });
+        self.push({ s: 'add' });
+      },
+      withdraw: function () { var id = topS.id; self.updExpense(id, function (e) { return Object.assign({}, e, { status: 'withdrawn', hist: e.hist.concat([{ d: TODAY, t: 'Withdrawn by ' + meN }]) }); }); self.pop(); self.toast('Expense withdrawn', 'neutral'); },
+      pickMethod: function (keys) { var k = Array.from(keys)[0]; if (k) self.setState({ pay: Object.assign({}, self.state.pay, { method: k }) }); },
+      payFull: function () { self.setText('payAmt', totalOpen.toFixed(2)); self.setState({ pay: Object.assign({}, self.state.pay, { err: {} }) }); },
+      togglePick: function () { var p = self.state.pay; var sel = {}; if (!p.pick) open.forEach(function (x) { sel[x.e.id] = true; }); self.setState({ pay: Object.assign({}, p, { pick: !p.pick, sel: sel }) }); },
+      toggleCredit: function (val) { self.setState({ pay: Object.assign({}, self.state.pay, { autoCredit: !!val }) }); },
+      addShot: function () { self.setState({ pay: Object.assign({}, self.state.pay, { shot: { name: 'venmo-screenshot.png' } }) }); },
+      rmShot: function () { self.setState({ pay: Object.assign({}, self.state.pay, { shot: null }) }); },
+      sendPayment: function () { self.sendPayment(chosen, al); },
+      received: function () { var id = curPay.id; self.updPayment(id, function (p) { return Object.assign({}, p, { status: 'received', recv: p.amt, hist: p.hist.concat([{ d: TODAY, t: 'Confirmed received by ' + meN }]) }); }); self.pop(); self.toast('Confirmed. The balance is updated.'); },
+      openPartial: function () { self.setText('part', ''); self.setText('sheet', ''); self.setState({ sheet: { k: 'note', kind: 'partial' } }); },
+      openNotYet: function () { self.setText('sheet', ''); self.setState({ sheet: { k: 'note', kind: 'notyet' } }); },
+      remind: function () { var id = curPay.id; self.updPayment(id, function (p) { return Object.assign({}, p, { reminders: p.reminders + 1, hist: p.hist.concat([{ d: TODAY, t: 'Reminder sent to ' + oN }]) }); }); self.toast('Reminder sent to ' + oN); },
+      submitSheet: function () {
+        var sh2 = self.state.sheet, note = self.state.t.sheet.trim();
+        if (sh2.kind === 'dispute') {
+          if (!note) { self.setState({ sheet: Object.assign({}, sh2, { err: true }) }); return; }
+          var id = topS.id; self.updExpense(id, function (e) { return Object.assign({}, e, { status: 'disputed', disputeNote: note, hist: e.hist.concat([{ d: TODAY, t: 'Disputed by ' + meN }]) }); });
+          self.setState({ sheet: null, kb: null }); self.pop(); self.toast('Dispute sent to ' + oN, 'neutral'); return;
+        }
+        var pid = curPay.id;
+        if (sh2.kind === 'partial') {
+          var amt = parseFloat(self.state.t.part);
+          if (!(amt > 0) || amt >= curPay.amt) { self.setState({ sheet: Object.assign({}, sh2, { partErr: !(amt > 0) ? 'Enter the amount you received.' : 'That’s the full amount. Use Received instead.' }) }); return; }
+          self.updPayment(pid, function (p) { return Object.assign({}, p, { status: 'partial', recv: r2(amt), note: note, hist: p.hist.concat([{ d: TODAY, t: 'Partially received by ' + meN + ': ' + money(amt) }]) }); });
+          self.setState({ sheet: null, kb: null }); self.pop(); self.toast('Confirmed ' + money(amt) + ' received'); return;
+        }
+        self.updPayment(pid, function (p) { return Object.assign({}, p, { status: 'notyet', note: note, hist: p.hist.concat([{ d: TODAY, t: 'Marked not received yet by ' + meN }]) }); });
+        self.setState({ sheet: null, kb: null }); self.pop(); self.toast(oN + ' will see it hasn’t arrived', 'neutral');
+      }
+    };
+
+    // ---- Simulate panel
+    var P = st.proto;
+    var close = function (patch) { self.setState(Object.assign({ proto: Object.assign({}, self.state.proto, { open: false }) }, patch || {})); };
+    var jump = function (kind) { var n = fresh(kind); n.proto = { open: false, tab: self.state.proto.tab }; self.setState(n); };
+    var cps = [
+      ['1 · Upload the agreement', 'upload', 'Chris on the upload step, no file chosen yet.'],
+      ['2 · Check what we found', 'review', 'Chris on the review, with 2 vague items to fill in.'],
+      ['3 · Invite Dana', 'invite', 'Review done; Chris types Dana’s email.'],
+      ['4 · Dana confirms setup', 'danaConfirm', 'Viewing as Dana: the shared setup to confirm.'],
+      ['5 · Home, just set up', 'empty', 'Both confirmed, nothing logged yet.'],
+      ['6 · Home with activity', 'activity', 'A month of expenses: Chris owes Dana $204, 3 items need a response.'],
+      ['7 · Log an expense', 'log', 'Chris on a blank New expense form.'],
+      ['8 · Approve an expense', 'approve', 'Viewing as Dana: Chris’s winter coat waiting for approval.'],
+      ['9 · Fix a disputed expense', 'fix', 'Chris on the ski lessons Dana disputed.'],
+      ['10 · Record a payment', 'pay', 'Chris on Record payment, owing $204 across 2 expenses.'],
+      ['11 · Confirm a payment', 'confirm', 'Viewing as Dana: Chris paid $150 by Venmo, awaiting confirmation.'],
+      ['12 · Free limit reached', 'limit', 'Chris has used 5 of 5 free expenses; upgrade screen open.']
+    ].map(function (c) { return { label: c[0], tip: c[2], go: function () { jump(c[1]); } }; });
+    var proto = {
+      open: !!P.open, toggle: function () { self.setState({ proto: Object.assign({}, P, { open: !P.open }) }); },
+      tabC: P.tab === 'C', tabK: P.tab === 'K', tabCCls: P.tab === 'C' ? 'on' : '', tabKCls: P.tab === 'K' ? 'on' : '',
+      toControls: function () { self.setState({ proto: Object.assign({}, P, { tab: 'C' }) }); },
+      toCheckpoints: function () { self.setState({ proto: Object.assign({}, P, { tab: 'K' }) }); },
+      asA: me === 'A' ? 'on' : '', asB: me === 'B' ? 'on' : '',
+      viewA: function () { close({ viewer: 'A', kb: null, sheet: null, toast: null }); },
+      viewB: function () { close({ viewer: 'B', kb: null, sheet: null, toast: null }); },
+      limitOn: st.limitHit ? 'on' : '', limitLabel: st.limitHit ? 'Free limit hit (tap to undo)' : 'Hit the free limit',
+      toggleLimit: function () { close({ limitHit: !st.limitHit }); },
+      reset: function () { var n = fresh('start'); n.proto = { open: false, tab: P.tab }; self.timers.forEach(clearTimeout); self.timers = []; self.setState(n); },
+      cps: cps
+    };
+
+    return { v: v, h: h, t: st.t, ic: ic, proto: proto, rootRef: function (el) { self.rootEl = el; } };
+  }
+}
+</script>
+</body>
+</html>

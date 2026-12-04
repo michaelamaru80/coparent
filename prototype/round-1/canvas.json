@@ -1,0 +1,20 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-04T17:33:00Z" },
+  "title": "Co-parent expenses – Round 1",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "radius": 40, "is_interactive": true, "title": "Phone app – onboarding and money loop" }
+  },
+  "order": ["Main.dc.html"],
+  "notes": {
+    "rules": {
+      "x": 470, "y": 0, "w": 440, "fill": "yellow",
+      "text": "Round 1 rules (agreed Dec 4)\n\n• Balance counts approved expenses only. Pending ones show as a smaller line under it.\n• A disputed expense stays out of the balance until the person who logged it edits and resends it, or withdraws it.\n• The payer records a payment. Only the other parent can confirm it: Received, Partially received (with amount) or Not received yet (with note). There's no auto-confirm, and reminders continue.\n• A payment covers the oldest open expenses first, or the payer picks which ones. Any extra becomes credit.\n• Setup goes live only when both parents confirm. Vague wording in the agreement is flagged for the parent to fill in, never guessed.\n• Free plan: 5 expenses a month. Payments and confirmations are never capped.\n\nPlaceholders: Calendar and Files tabs, Set it up manually, Something's wrong, Upgrade checkout.\nSimulate › Viewing as switches between Chris and Dana on the same data."
+    }
+  },
+  "designSystems": [
+    { "title": "Untitled UI", "namespace": "untitledui", "artifact": "https://claude.ai/code/artifact/6a99a053-f540-4518-b00d-b689602c29c6", "version": "1796320321-6590", "copiedAt": "2026-12-04T17:32:01Z" }
+  ]
+}
